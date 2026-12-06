@@ -39,7 +39,7 @@ function dir(lambda, elev) {
   return new THREE.Vector3(Math.cos(phi) * Math.sin(theta), Math.cos(theta), Math.sin(phi) * Math.sin(theta));
 }
 
-let lon = 0, lat = 0, fov = 75;
+let lon = 0, lat = 0, fov = 75, fovMin = 35;
 const loader = new THREE.TextureLoader();
 const cache = new Map();
 function texture(url) {
@@ -194,7 +194,7 @@ el.addEventListener('pointermove', (e) => {
   pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (pointers.size === 2 && drag.pinch) {
     const [a, b] = [...pointers.values()];
-    fov = THREE.MathUtils.clamp(drag.fov * drag.pinch / Math.hypot(a.x - b.x, a.y - b.y), 35, 95);
+    fov = THREE.MathUtils.clamp(drag.fov * drag.pinch / Math.hypot(a.x - b.x, a.y - b.y), fovMin, 95);
     return;
   }
   const k = fov / innerHeight;
@@ -203,7 +203,7 @@ el.addEventListener('pointermove', (e) => {
 });
 const up = (e) => { pointers.delete(e.pointerId); if (!pointers.size) drag = null; };
 el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
-el.addEventListener('wheel', (e) => { fov = THREE.MathUtils.clamp(fov + e.deltaY * 0.04, 35, 95); e.preventDefault(); }, { passive: false });
+el.addEventListener('wheel', (e) => { fov = THREE.MathUtils.clamp(fov * Math.exp(e.deltaY * 0.0012), fovMin, 95); e.preventDefault(); }, { passive: false });
 addEventListener('keydown', (e) => {
   if (e.key === 'ArrowLeft') lon -= 6; if (e.key === 'ArrowRight') lon += 6;
   if (e.key === 'ArrowUp') lat = Math.min(80, lat + 5); if (e.key === 'ArrowDown') lat = Math.max(-80, lat - 5);
@@ -237,3 +237,9 @@ const startId = views.has(location.hash.slice(1)) ? location.hash.slice(1) : dat
 await go(startId);
 $('loader').classList.add('gone');
 requestAnimationFrame(frame);
+// Deep zoom: the room as a cube of tiles, sharper ones loading only where you look, so you can zoom in until the
+// labels read. Then the click-to-open fridge, drawers and oven, drawn over the tiles. Both come from the CSL site.
+if (data.deepZoom && new URLSearchParams(location.search).get('dz') !== '0') {
+  const v = { sphere: front, brandTexture: new THREE.Texture(), renderer, scene, camera, dirty: true, start() {}, free: true };
+  import('./js/deepzoom.js?v=1').then((m) => m.default(v)).then(() => { fovMin = 10; }).catch((e) => console.warn('deep zoom off:', e));
+}

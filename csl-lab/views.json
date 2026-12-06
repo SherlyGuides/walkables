@@ -1,10 +1,11 @@
 {
  "title": "Composite Skill Lab",
- "subtitle": "360° view · light enough for any device",
+ "subtitle": "360° view · zoom in close, tap the fridge",
  "home": "../",
- "hint": "Drag to look around · pick a zone above",
+ "hint": "Drag to look around · scroll or pinch to zoom · tap the fridge or drawers to open them",
  "eye": 1.5,
  "start": "overview",
+ "deepZoom": true,
  "views": [
   {
    "id": "overview",
