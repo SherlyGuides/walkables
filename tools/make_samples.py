@@ -176,7 +176,7 @@ scrolly = f"""<div class="scrolly">
 </div>
 <script>setTimeout(() => {{ if (!window.__scn) document.querySelector('.scrolly').classList.add('nogl'); }}, 6000);</script>
 <script type="importmap">{{ "imports": {{ "three": "https://unpkg.com/three@0.170.0/build/three.module.js", "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/" }} }}</script>
-<script type="module" src="samples/6/scene.js?v=6"></script>"""
+<script type="module" src="samples/6/scene.js?v=7"></script>"""
 duo6 = duo.replace('class="block duosec"', 'class="block duosec" id="demos"', 1)
 page(6, '\n'.join([scrolly, duo6, how, client, cta]), DUO_CSS + """
 .scrolly { position:relative; }

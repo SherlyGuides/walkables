@@ -17,7 +17,9 @@ renderer.toneMapping = THREE.NeutralToneMapping;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 const small = Math.min(innerWidth, innerHeight) < 700;
-renderer.setPixelRatio(Math.min(devicePixelRatio, small ? 2 : 1.75));
+let dpr = Math.min(devicePixelRatio, small ? 2 : 1.5);
+renderer.setPixelRatio(dpr);
+renderer.shadowMap.autoUpdate = false;   // shadows only change while walls or furniture move
 
 const scene = new THREE.Scene();
 const pmrem = new THREE.PMREMGenerator(renderer);
@@ -253,13 +255,17 @@ sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02;
 scene.add(sun, sun.target);
 
 // ---------- layout ----------
-let W = 1, Hs = 1, portrait = false, L = null;
-let pathPos, pathTgt, fovs, keys;
+let W = 1, Hs = 1, portrait = false, L = null, lastW = 0, lastH = 0;
+let pathPos, pathTgt, fovs, keys, pathIndex;
 const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const lerp = (a, b, t) => a + (b - a) * t;
 
 function layout() {
-  W = stage.clientWidth; Hs = stage.clientHeight; portrait = W / Hs < 0.9;
+  // phone toolbars resize the window as they slide; only re-fit for real changes
+  const nw = stage.clientWidth, nh = stage.clientHeight;
+  if (nw === lastW && Math.abs(nh - lastH) < 120 && L) { W = nw; Hs = nh; renderer.setSize(W, Hs, false); camera.aspect = W / Hs; dirty = true; return; }
+  lastW = nw; lastH = nh;
+  W = nw; Hs = nh; portrait = W / Hs < 0.9;
   renderer.setSize(W, Hs, false);
   camera.aspect = W / Hs;
   B.rotation.y = portrait ? Math.PI / 2 : 0;     // long side up the screen on phones
@@ -283,18 +289,29 @@ function layout() {
     { p: 0.13, pos: w(...up), tgt: w(12, 7, 0), fov: 38 },
     { p: 0.34, pos: w(-7, -13, portrait ? 30 : 21), tgt: w(12, 7, 0), fov: 38 },
     { p: 0.47, pos: w(-2, -12, 9), tgt: w(8, 5, 0), fov: 44 },
-    { p: 0.55, pos: w(3.5, -8, 2.4), tgt: w(3.5, 4, 1.4), fov: 54 },
-    { p: 0.61, pos: w(3.5, -1.4, 1.6), tgt: w(3.6, 6, 1.5), fov: 58 },
-    { p: 0.66, pos: w(3.7, 3.6, 1.6), tgt: w(6, 8, 1.5), fov: 58 },
-    { p: 0.72, pos: w(6.0, 7.25, 1.6), tgt: w(12, 7.5, 1.5), fov: 58 },
-    { p: 0.79, pos: w(10.2, 7.5, 1.6), tgt: w(10.8, 12, 1.3), fov: 58 },
-    { p: 0.90, pos: w(10.0, 9.4, 1.6), tgt: w(14.5, 12.0, 1.0), fov: 60 },
-    { p: 1.00, pos: w(10.3, 10.4, 1.55), tgt: w(16.5, 12.4, 1.2), fov: 60 },
+    { p: 0.555, pos: w(3.5, -8, 2.3), tgt: w(3.5, 4, 1.45), fov: 54 },
+    { p: 0.615, pos: w(3.5, -1.2, 1.6), tgt: w(3.7, 6, 1.5), fov: 58 },
+    { p: 0.665, pos: w(3.8, 3.8, 1.6), tgt: w(6.5, 8, 1.5), fov: 58 },
+    { p: 0.715, pos: w(6.3, 7.2, 1.6), tgt: w(12, 7.6, 1.5), fov: 58 },
+    { p: 0.775, pos: w(10.0, 7.4, 1.6), tgt: w(11.2, 12, 1.35), fov: 58 },
+    { p: 0.88, pos: w(10.1, 9.3, 1.6), tgt: w(14.5, 12.0, 1.05), fov: 60 },
+    { p: 1.00, pos: w(10.4, 10.4, 1.55), tgt: w(16.5, 12.4, 1.2), fov: 60 },
   ];
+  // p -> curve index with a monotone cubic: no stop at each key, no speed jumps between them
+  const xs = keys.map((k) => k.p), n = xs.length, dd = [], m = [];
+  for (let i = 0; i < n - 1; i++) dd[i] = 1 / (xs[i + 1] - xs[i] || 1e-6);
+  m[0] = 0; m[n - 1] = dd[n - 2];
+  for (let i = 1; i < n - 1; i++) m[i] = (dd[i - 1] + dd[i]) / 2;
+  for (let i = 0; i < n - 1; i++) { const a = m[i] / dd[i], b = m[i + 1] / dd[i], h = a * a + b * b; if (h > 9) { const t = 3 / Math.sqrt(h); m[i] = t * a * dd[i]; m[i + 1] = t * b * dd[i]; } }
+  pathIndex = (x) => {
+    let i = 0; while (i < n - 2 && x > xs[i + 1]) i++;
+    const h = xs[i + 1] - xs[i], t = Math.min(1, Math.max(0, (x - xs[i]) / h)), t2 = t * t, t3 = t2 * t;
+    return i * (2 * t3 - 3 * t2 + 1) + h * m[i] * (t3 - 2 * t2 + t) + (i + 1) * (-2 * t3 + 3 * t2) + h * m[i + 1] * (t3 - t2);
+  };
   pathPos = new THREE.CatmullRomCurve3(keys.map((k) => k.pos), false, 'centripetal');
   pathTgt = new THREE.CatmullRomCurve3(keys.map((k) => k.tgt), false, 'centripetal');
   sun.position.copy(w(-6, -10, 26)); sun.target.position.copy(w(12, 7, 0));
-  dirty = true;
+  renderer.shadowMap.needsUpdate = true; dirty = true;
 }
 
 function themeRead() {
@@ -308,7 +325,8 @@ function themeRead() {
 }
 
 // ---------- frame ----------
-let dirty = true, p = 0, t0 = performance.now(), introDone = reduce;
+let dirty = true, p = 0, pt = 0, last = 0, shadowKey = '', t0 = performance.now(), introDone = reduce;
+let slow = 0, ema = 16;
 const WALLCOL = new THREE.Color(0xe9e3d8), BLACK = new THREE.Color(0), tmpC = new THREE.Color();
 
 function progress() {
@@ -341,7 +359,7 @@ function update(now) {
   }
   // floors and the site
   const fa = sm(0.30, 0.46, p);
-  floorMats.forEach((m) => { m.opacity = fa; const tr = fa < 0.999; if (m.transparent !== tr) { m.transparent = tr; m.needsUpdate = true; } });
+  floorMats.forEach((m) => (m.opacity = fa));   // stays in the transparent pass: no shader swap mid-scroll
   floors.visible = fa > 0.001;
   shadowMat.opacity = sm(0.3, 0.45, p) * (C.dark ? 0.5 : 0.22);
   // furniture rises out of the floor
@@ -354,12 +372,13 @@ function update(now) {
   groundMat.opacity = wk; ground.visible = wk > 0.001;
 
   // camera along the path
-  let i = 0; while (i < keys.length - 2 && p > keys[i + 1].p) i++;
-  const a = keys[i], b = keys[i + 1], u = sm(0, 1, (p - a.p) / (b.p - a.p));
-  const s = (i + u) / (keys.length - 1);
+  const fi = Math.min(keys.length - 1, Math.max(0, pathIndex(p)));
+  const i = Math.min(keys.length - 2, Math.floor(fi)), u = fi - i, s = fi / (keys.length - 1);
   camera.position.copy(pathPos.getPoint(s));
   camera.lookAt(pathTgt.getPoint(s));
-  camera.fov = lerp(a.fov, b.fov, u);
+  camera.fov = lerp(keys[i].fov, keys[i + 1].fov, sm(0, 1, u));
+  const sk = Math.round(E * 400) + '|' + Math.round(fu * 400) + '|' + Math.round(dd * 50);
+  if (sk !== shadowKey) { shadowKey = sk; renderer.shadowMap.needsUpdate = true; }
   ceiling.visible = camera.position.y < H - 0.3 && wk > 0.5;
 
   // where on screen the scene centre sits, then the fold into a phone
@@ -381,14 +400,23 @@ function update(now) {
 let raf = 0, visible = true;
 function frame(now) {
   raf = requestAnimationFrame(frame);
+  const dt = Math.min(0.1, (now - (last || now)) / 1000); last = now;
   if (!visible) return;
-  const np = progress();
-  if (np !== p) { p = np; dirty = true; }
+  // the scene glides after the scroll position instead of jumping with each wheel step
+  pt = progress();
+  if (pt !== p) {
+    p += (pt - p) * (reduce ? 1 : 1 - Math.exp(-dt * 5));
+    if (Math.abs(pt - p) < 0.00003) p = pt;
+    dirty = true;
+  }
   if (!introDone) dirty = true;
-  if (!dirty) return;
+  if (!dirty) { slow = 0; return; }
   dirty = false;
   update(now);
   renderer.render(scene, camera);
+  // keep the frame rate: step resolution down on slow devices
+  if (dt > 0) { ema += (dt * 1000 - ema) * 0.1; slow = ema > 24 ? slow + 1 : 0; }
+  if (slow > 40 && dpr > 1) { dpr = Math.max(1, dpr - 0.25); renderer.setPixelRatio(dpr); renderer.setSize(W, Hs, false); slow = 0; ema = 16; }
 }
 
 new IntersectionObserver(([e]) => { visible = e.isIntersecting; dirty = true; }).observe(root);
@@ -397,6 +425,10 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', themeRead)
 new MutationObserver(themeRead).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] });
 
 layout(); themeRead();
+// compile every shader up front so nothing stalls the first time it appears mid-scroll
+{ const hidden = []; scene.traverse((o) => { if (!o.visible) { hidden.push(o); o.visible = true; } });
+  renderer.compile(scene, camera); hidden.forEach((o) => (o.visible = false)); }
+p = pt = progress();
 document.fonts?.ready.then(() => { labels.forEach((l) => l.draw()); dirty = true; });
 root.classList.add('live');
 t0 = performance.now();
