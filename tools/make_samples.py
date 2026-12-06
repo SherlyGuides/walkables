@@ -24,10 +24,10 @@ link_school = re.search(r'href="([^"]+)"', p_school).group(1); link_lab = re.sea
 AERIAL = './assets/school-aerial.jpg'; LABIMG = './assets/csl-lab.jpg'
 img = lambda src_, alt: f'<img src="{src_}" alt="{alt}" width="1600" height="1000" loading="lazy">'
 
-NAMES = ['Demos first', 'Two cards under the headline', 'The school, full screen', 'Warm and editorial', 'One stage, two demos']
+NAMES = ['Demos first', 'Two cards under the headline', 'The school, full screen', 'Warm and editorial', 'One stage, two demos', 'The plan becomes the walk']
 
 def bar(n):
-    links = ''.join(f'<a href="samples/{k}/" class="{"on" if k == n else ""}" title="{NAMES[k-1]}">{k}</a>' for k in range(1, 6))
+    links = ''.join(f'<a href="samples/{k}/" class="{"on" if k == n else ""}" title="{NAMES[k-1]}">{k}</a>' for k in range(1, len(NAMES) + 1))
     return f'<div class="sbar"><b>Sample {n}</b><span>{NAMES[n-1]}</span><nav>{links}<a href="./" class="cur" title="The current home page">Now</a></nav></div>'
 
 BASE_CSS = '''
@@ -158,4 +158,70 @@ page(5, '\n'.join([hero(), stage, how, shot_sec, client, cta]), '''
 .shotsec { padding-top:24px; padding-bottom:120px; }
 @media (max-width:860px) { .stage .pane { grid-template-columns:1fr; } .stage .pane .body { padding:24px; } .stage .tabs button { padding:10px 12px 18px; min-width:0; white-space:normal; height:auto; } .stage .tabs button b { font-size:14px; line-height:18px; } .stage .tabs button small { display:none; } .stage .tabs .bar { left:12px; right:12px; } }
 ''')
-print('built', [os.path.join('samples', str(n)) for n in range(1, 6)])
+
+# 6. Rogue: the hero is the product. The plan draws itself, walls rise on scroll, the camera walks in, the view folds into a phone.
+#    Same words: the lead is split into the three captions. Scene in samples/6/scene.js.
+scrolly = f"""<div class="scrolly">
+  <div class="stage" aria-hidden="true"><div class="view"><canvas></canvas><img class="fallback" src="./assets/floor-hero.jpg" alt=""></div>
+    <div class="bezel"><div class="ui"><div class="brandp"><img src="./assets/demo-logo.png" alt="" style="height:16px;width:auto"><span></span><div><b>Ground floor</b><small>Walking</small></div></div>
+      <div class="modes"><span><svg class="i"><use href="#orbit"/></svg></span><span class="on"><svg class="i"><use href="#walk"/></svg></span><span><svg class="i"><use href="#fly"/></svg></span><span><svg class="i"><use href="#plan"/></svg></span></div><i class="stick"></i></div></div>
+  </div>
+  <div class="flow">
+    <section class="hero s-hero"><div class="wrap">{hero_top}</div><a class="scrollcue" href="#c1">Scroll to build it<svg class="i"><use href="#down"/></svg></a></section>
+    <div class="cap" id="c1"><div class="card"><span class="n">01</span><p class="big">Send us the floor plan.</p></div></div>
+    <div class="cap"><div class="card"><span class="n">02</span><p class="big">We turn it into a walkthrough <i>under your brand.</i></p></div></div>
+    <div class="cap c3"><div class="card"><span class="n">03</span><p class="big">Your client opens one link <i>on their phone.</i></p><p class="sub">With a tour, a walkthrough and a video of the project.</p>
+      <div class="row"><a class="btn primary" href="./school/"><svg class="i"><use href="#walk"/></svg>Explore a school</a><a class="btn" href="./csl-lab/">Look around the lab</a></div></div></div>
+  </div>
+</div>
+<script>setTimeout(() => {{ if (!window.__scn) document.querySelector('.scrolly').classList.add('nogl'); }}, 6000);</script>
+<script type="importmap">{{ "imports": {{ "three": "https://unpkg.com/three@0.170.0/build/three.module.js", "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/" }} }}</script>
+<script type="module" src="samples/6/scene.js?v=6"></script>"""
+duo6 = duo.replace('class="block duosec"', 'class="block duosec" id="demos"', 1)
+page(6, '\n'.join([scrolly, duo6, how, client, cta]), DUO_CSS + """
+.scrolly { position:relative; }
+.scrolly .stage { position:sticky; top:0; height:100vh; height:100svh; overflow:hidden; }
+.scrolly .view { position:absolute; inset:0; }
+.scrolly canvas { position:absolute; inset:0; width:100%; height:100%; display:block; }
+.scrolly .fallback { display:none; }
+.scrolly.nogl .fallback { display:block; position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:.35; }
+.scrolly .bezel { position:absolute; border-radius:54px; border:10px solid #0d0d0c; box-shadow:0 0 0 1px rgba(255,255,255,.08), 0 40px 80px rgba(0,0,0,.35); pointer-events:none; opacity:0; }
+.scrolly .bezel::before { content:""; position:absolute; top:8px; left:50%; width:84px; height:22px; margin-left:-42px; border-radius:12px; background:#0d0d0c; }
+.scrolly .bezel .ui { position:absolute; inset:0; opacity:0; transition:opacity 400ms var(--ease); }
+.scrolly .bezel.on .ui { opacity:1; }
+.bezel .brandp { position:absolute; top:42px; left:12px; display:flex; gap:8px; align-items:center; padding:6px 10px; border-radius:12px; background:rgba(255,255,255,.92); color:#1b1a16; font:500 11px/1.2 var(--sans); box-shadow:0 4px 14px rgba(0,0,0,.15); }
+.bezel .brandp > span { width:1px; height:18px; background:rgba(0,0,0,.15); } .bezel .brandp b { display:block; font-weight:600; } .bezel .brandp small { color:#6e6a60; }
+.bezel .modes { position:absolute; bottom:18px; left:50%; transform:translateX(-50%); display:flex; gap:2px; padding:4px; border-radius:999px; background:rgba(20,20,18,.82); }
+.bezel .modes span { width:30px; height:30px; display:grid; place-items:center; border-radius:999px; color:rgba(255,255,255,.7); } .bezel .modes span.on { background:#fff; color:#111; } .bezel .modes .i { width:15px; height:15px; }
+.bezel .stick { position:absolute; left:22px; bottom:70px; width:62px; height:62px; border-radius:50%; border:1.5px solid rgba(255,255,255,.75); background:rgba(0,0,0,.12); }
+.bezel .stick::after { content:""; position:absolute; inset:19px; border-radius:50%; background:rgba(255,255,255,.85); }
+.scrolly .flow { position:relative; z-index:2; margin-top:-100vh; margin-top:-100svh; pointer-events:none; }
+.scrolly .flow a, .scrolly .flow .card, .scrolly .flow .top { pointer-events:auto; }
+.s-hero { min-height:100vh; min-height:100svh; display:grid; align-items:center; position:relative; padding:0; }
+.s-hero > .wrap { width:100%; }
+.s-hero .top { grid-template-columns:1fr; max-width:520px; gap:28px; }
+.s-hero .display { font-size:clamp(44px, 5.6vw, 80px); line-height:1; }
+.s-hero .side { gap:22px; }
+.scrollcue { position:absolute; left:50%; bottom:84px; transform:translateX(-50%); display:flex; gap:8px; align-items:center; font:500 13px var(--mono); color:var(--mut); animation:bob 2.4s ease-in-out infinite; }
+.scrollcue .i { width:14px; height:14px; }
+@keyframes bob { 50% { transform:translate(-50%, 6px); } }
+.cap { min-height:125vh; display:grid; align-items:center; }
+.cap .card { width:min(440px, calc(100% - 32px)); margin-left:max(24px, calc((100vw - 1200px) / 2 + 24px)); padding:28px 30px; border-radius:22px; background:color-mix(in srgb, var(--bg) 80%, transparent); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border:1px solid var(--line); box-shadow:var(--shadow-2); }
+.cap .n { font:500 13px var(--mono); color:var(--accent); }
+.cap .big { font:600 clamp(28px, 3.4vw, 44px)/1.08 var(--sans); letter-spacing:-.025em; margin:10px 0 0; color:var(--fg); } .cap .big i { font-style:normal; color:var(--accent); }
+.cap .sub { margin:14px 0 0; color:var(--mut); font-size:16px; line-height:24px; }
+.cap .row { margin-top:20px; }
+.cap.c3 { min-height:230vh; align-items:start; } .cap.c3 .card { position:sticky; top:calc(50vh - 140px); margin-top:40vh; }
+.duosec { padding-top:96px; }
+.s-hero.stacked { align-items:start; padding-top:88px; }
+@media (max-width:760px) {
+  .s-hero { align-items:start; padding-top:88px; }
+  .s-hero .display { font-size:44px; }
+  .scrollcue { display:none; }
+  .cap { align-items:end; padding-bottom:84px; } .cap .card { margin:0 16px; padding:20px 22px; }
+  .cap .big { font-size:26px; }
+  .cap.c3 { align-items:end; } .cap.c3 .card { top:auto; bottom:76px; margin-top:0; }
+  .cap.c3 .sub { display:none; }
+}
+""")
+print('built', [os.path.join('samples', str(n)) for n in range(1, len(NAMES) + 1)])
