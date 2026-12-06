@@ -171,7 +171,7 @@ scrolly = f"""<div class="scrolly">
     <div class="cap" id="c1"><div class="card"><span class="n">01</span><p class="big">Send us the floor plan.</p></div></div>
     <div class="cap"><div class="card"><span class="n">02</span><p class="big">We turn it into a walkthrough <i>under your brand.</i></p></div></div>
     <div class="cap c3"><div class="card"><span class="n">03</span><p class="big">Your client opens one link <i>on their phone.</i></p><p class="sub">With a tour, a walkthrough and a video of the project.</p>
-      <div class="row"><a class="btn primary" href="./school/"><svg class="i"><use href="#walk"/></svg>Explore a school</a><a class="btn" href="./csl-lab/">Look around the lab</a></div></div></div>
+      <div class="row"><a class="btn primary" href="./school/"><svg class="i"><use href="#walk"/></svg>GTA-style walkthrough</a><a class="btn" href="./csl-lab/"><svg class="i"><use href="#orbit"/></svg>Street-view style tour</a></div></div></div>
   </div>
 </div>
 <script>setTimeout(() => {{ if (!window.__scn) document.querySelector('.scrolly').classList.add('nogl'); }}, 6000);</script>
