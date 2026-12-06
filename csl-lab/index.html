@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Composite Skill Lab · 360° view</title>
+<meta name="description" content="Look around the Composite Skill Lab from any phone or laptop.">
+<link rel="stylesheet" href="style.css?v=4">
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.170.0/build/three.module.js"}}</script>
+</head>
+<body>
+<div id="stage"></div>
+
+<header class="top">
+  <a class="home" id="home" hidden>← walkable</a>
+  <div class="brand">
+    <div class="title" id="title">1st Floor</div>
+    <div class="sub" id="sub">360° view</div>
+  </div>
+  <nav class="tabs" id="tabs" aria-label="Rooms"></nav>
+</header>
+
+<div class="hint" id="hint">Drag to look around · tap a circle to move</div>
+
+<aside class="map" id="map" aria-label="Floor plan">
+  <button class="map-toggle" id="mapToggle" aria-label="Enlarge floor plan">
+    <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+  </button>
+  <div class="map-inner" id="mapInner">
+    <img id="planImg" src="plan.webp" alt="Floor plan" draggable="false">
+    <svg id="mapSvg"></svg>
+  </div>
+  <div class="map-label">You are here</div>
+</aside>
+
+<div class="room-name" id="roomName"></div>
+
+<div class="loader" id="loader"><div class="spin"></div><div id="loaderText">Loading the lab…</div></div>
+
+<script type="module" src="app.js?v=4"></script>
+</body>
+</html>

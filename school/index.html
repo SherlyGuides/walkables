@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kindergarten school · 5 floors · walkable</title>
+<meta name="description" content="The whole school in its neighbourhood. Pick a floor and walk it.">
+<link rel="stylesheet" href="school.css?v=1">
+<script type="importmap">{ "imports": { "three": "https://unpkg.com/three@0.170.0/build/three.module.js", "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/" } }</script>
+</head>
+<body>
+<canvas id="c" aria-label="3D view of the school building"></canvas>
+
+<header class="top">
+  <a class="back" href="../#demos" aria-label="walkable home">← walkable</a>
+  <div class="brand"><div class="title">Kindergarten school</div><div class="sub">5 floors · same plan on every floor</div></div>
+</header>
+
+<aside class="floors" id="floors" aria-label="Floors">
+  <div class="fl-head">Floors</div>
+  <div class="fl-list" id="flList"></div>
+  <div class="fl-note">Tap a floor, then walk it.</div>
+</aside>
+
+<div class="card" id="card" hidden>
+  <div class="card-text"><div class="card-title" id="cardTitle"></div><div class="card-sub">9 classrooms, corridor and lobby</div></div>
+  <a class="walk" id="walkBtn" href="#">Walk this floor <span aria-hidden="true">→</span></a>
+</div>
+
+<nav class="views" id="views" aria-label="Outside views"></nav>
+<div class="hint" id="hint">Drag to turn · scroll or pinch to zoom · tap a floor</div>
+
+<div class="loader" id="loader"><div class="spin"></div><div id="loadText">Loading the school…</div></div>
+<script type="module" src="school.js?v=9"></script>
+</body>
+</html>

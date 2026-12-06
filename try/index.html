@@ -126,7 +126,7 @@
   <div class="drop" id="drop" role="button" tabindex="0" aria-label="Choose a GLB file"><svg class="i i-xl"><use href="#upload"/></svg><b>Drop a GLB, or click to choose</b><span class="small">Single-file GLB, up to 1 GB</span></div>
   <input id="file" type="file" accept=".glb,.gltf,model/gltf-binary" hidden>
   <div class="loadbox" id="loadbox" hidden><div class="spread small"><span id="loadLabel">Opening</span><span class="mut" id="pct"></span></div><div class="progress"><span id="bar"></span></div></div>
-  <div class="row"><button id="sample"><svg class="i"><use href="#cube"/></svg>Open the sample room instead</button><a class="btn ghost" href="../guides/">Need a GLB? Export guides</a></div>
+  <div class="row"><a class="btn" href="../#demos"><svg class="i"><use href="#cube"/></svg>See the demos instead</a><a class="btn ghost" href="../guides/">Need a GLB? Export guides</a></div>
 </div></div>
 
 <div id="lockup" class="panel lockup" hidden><a class="wm" href="../" title="walkable home"><svg class="i"><use href="#mark"/></svg>walkable</a><span class="sep"></span><div class="text"><div class="title" id="name"></div><div class="mut">In your browser · not uploaded</div></div></div>
@@ -202,8 +202,6 @@ import { ic, fmtBytes, toast, esc } from '../js/api.js?v=mv54md6d';
 const $ = (id) => document.getElementById(id);
 const isTouch = Walkable.isTouch;
 const BASE = '../';
-const SAMPLE_URL = BASE + 'room/walkable/model.js';
-const SAMPLE_START = { pos: [9.3, 1.6, -9.3], yaw: Math.PI, pitch: 0 };
 $('keysDesk').hidden = isTouch; $('keysTouch').hidden = !isTouch;
 let engine = null, scene = null, bytes = null;
 
@@ -216,7 +214,6 @@ $('replace').onclick = () => input.click();
 for (const ev of ['dragenter', 'dragover']) document.addEventListener(ev, (e) => { e.preventDefault(); document.body.classList.add('over'); });
 document.addEventListener('dragleave', (e) => { if (!e.relatedTarget) document.body.classList.remove('over'); });
 document.addEventListener('drop', (e) => { e.preventDefault(); document.body.classList.remove('over'); const f = e.dataTransfer.files && e.dataTransfer.files[0]; if (f) openFile(f); });
-$('sample').onclick = openSample;
 
 function progress(label, p) { $('loadbox').hidden = false; $('loadLabel').textContent = label; $('bar').style.width = (p * 100).toFixed(1) + '%'; $('pct').textContent = p >= 1 ? '' : Math.round(p * 100) + '%'; }
 function showArrive(reset) { $('arrive').classList.remove('gone'); if (reset) { $('loadbox').hidden = true; $('bar').style.width = '0'; } }
@@ -229,19 +226,6 @@ async function openFile(f) {
   let buf; try { buf = await f.arrayBuffer(); } catch { return fail('That file could not be read.'); }
   progress('Setting up the room', 0.7);
   await load(buf, f.name.replace(/\.(glb|gltf)$/i, '').replace(/[_-]+/g, ' ').trim() || 'Your model', null);
-}
-async function openSample() {
-  showArrive(false); progress('Fetching the sample room', 0);
-  try {
-    const r = await fetch(SAMPLE_URL); if (!r.ok) throw new Error('sample ' + r.status);
-    const total = +r.headers.get('content-length') || 0; const reader = r.body.getReader(); const chunks = []; let got = 0;
-    for (;;) { const { done, value } = await reader.read(); if (done) break; chunks.push(value); got += value.length; progress('Fetching the sample room', total ? got / total * 0.85 : 0.4); }
-    const all = new Uint8Array(got); let o = 0; for (const c of chunks) { all.set(c, o); o += c.length; }
-    progress('Setting up the room', 0.9);
-    const t = new TextDecoder().decode(all); const b64 = t.slice(t.indexOf('"') + 1, t.lastIndexOf('"'));
-    const bin = await (await fetch('data:application/octet-stream;base64,' + b64)).arrayBuffer();
-    await load(bin, 'Hobby Class, LVL 80.50', SAMPLE_START);
-  } catch (e) { console.error(e); fail('The sample room could not be fetched. Check your connection and try again.'); }
 }
 async function load(buf, name, start) {
   engine ||= new Walkable($('c'));

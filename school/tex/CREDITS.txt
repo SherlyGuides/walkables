@@ -1,0 +1,3 @@
+Ground and leaf textures are derived from CC0 (public domain) scans on ambientCG.com:
+Grass004, Ground037, Ground048, LeafSet022, LeafSet024.
+frond.png is drawn procedurally. Built by School-Floor-View/scripts/make_tex.py.
