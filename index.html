@@ -22,6 +22,69 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="./css/walkable.css?v=mv54md6d">
 <link rel="stylesheet" href="./css/site.css?v=mv54md6d">
+<style>
+.sbar { position:fixed; left:50%; bottom:16px; transform:translateX(-50%); z-index:90; display:flex; gap:12px; align-items:center; padding:6px 6px 6px 16px; border-radius:999px; background:rgba(20,20,18,.9); color:#fff; font:500 13px/1 var(--sans); box-shadow:0 10px 30px rgba(0,0,0,.3); backdrop-filter:blur(8px); white-space:nowrap; }
+.sbar span { opacity:.7; } .sbar nav { display:flex; gap:2px; }
+.sbar a { min-width:30px; height:30px; padding:0 8px; display:grid; place-items:center; border-radius:999px; color:#fff; opacity:.75; }
+.sbar a:hover { opacity:1; background:rgba(255,255,255,.12); } .sbar a.on { background:#fff; color:#111; opacity:1; } .sbar a.cur { margin-left:6px; border:1px solid rgba(255,255,255,.3); }
+@media (max-width:640px) { .sbar span { display:none; } }
+.ticks2 { list-style:none; padding:0; margin:4px 0 0; display:grid; gap:9px; }
+.ticks2 li { display:grid; grid-template-columns:20px 1fr; gap:10px; font-size:14.5px; line-height:21px; color:var(--mut); } .ticks2 li .i { color:var(--accent); margin-top:2px; }
+.dcopy h3 { margin:0; } .dcopy .label { display:block; }
+
+.duo { display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+.dcard { background:var(--surface); border:1px solid var(--line); border-radius:22px; overflow:hidden; display:grid; grid-template-rows:auto 1fr; box-shadow:var(--shadow-1); transition:transform 300ms var(--ease), box-shadow 300ms var(--ease); }
+.dcard:hover { transform:translateY(-4px); box-shadow:var(--shadow-3); }
+.dcard .img { display:block; aspect-ratio:16/10; overflow:hidden; background:var(--sunk); } .dcard .img img { width:100%; height:100%; object-fit:cover; display:block; transition:transform 900ms var(--ease); }
+.dcard:hover .img img { transform:scale(1.03); }
+.dcard .body { padding:26px 28px 30px; } .dcard .dcopy { display:grid; gap:12px; align-content:start; }
+@media (max-width:860px) { .duo { grid-template-columns:1fr; } }
+
+.scrolly { position:relative; }
+.scrolly .stage { position:sticky; top:0; height:100vh; height:100svh; overflow:hidden; }
+.scrolly .view { position:absolute; inset:0; }
+.scrolly canvas { position:absolute; inset:0; width:100%; height:100%; display:block; }
+.scrolly .fallback { display:none; }
+.scrolly.nogl .fallback { display:block; position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:.35; }
+.scrolly .bezel { position:absolute; border-radius:54px; border:10px solid #0d0d0c; box-shadow:0 0 0 1px rgba(255,255,255,.08), 0 40px 80px rgba(0,0,0,.35); pointer-events:none; opacity:0; }
+.scrolly .bezel::before { content:""; position:absolute; top:8px; left:50%; width:84px; height:22px; margin-left:-42px; border-radius:12px; background:#0d0d0c; }
+.scrolly .bezel .ui { position:absolute; inset:0; opacity:0; transition:opacity 400ms var(--ease); }
+.scrolly .bezel.on .ui { opacity:1; }
+.bezel .brandp { position:absolute; top:42px; left:12px; display:flex; gap:8px; align-items:center; padding:6px 10px; border-radius:12px; background:rgba(255,255,255,.92); color:#1b1a16; font:500 11px/1.2 var(--sans); box-shadow:0 4px 14px rgba(0,0,0,.15); }
+.bezel .brandp > span { width:1px; height:18px; background:rgba(0,0,0,.15); } .bezel .brandp b { display:block; font-weight:600; } .bezel .brandp small { color:#6e6a60; }
+.bezel .modes { position:absolute; bottom:18px; left:50%; transform:translateX(-50%); display:flex; gap:2px; padding:4px; border-radius:999px; background:rgba(20,20,18,.82); }
+.bezel .modes span { width:30px; height:30px; display:grid; place-items:center; border-radius:999px; color:rgba(255,255,255,.7); } .bezel .modes span.on { background:#fff; color:#111; } .bezel .modes .i { width:15px; height:15px; }
+.bezel .stick { position:absolute; left:22px; bottom:70px; width:62px; height:62px; border-radius:50%; border:1.5px solid rgba(255,255,255,.75); background:rgba(0,0,0,.12); }
+.bezel .stick::after { content:""; position:absolute; inset:19px; border-radius:50%; background:rgba(255,255,255,.85); }
+.scrolly .flow { position:relative; z-index:2; margin-top:-100vh; margin-top:-100svh; pointer-events:none; }
+.scrolly .flow a, .scrolly .flow .card, .scrolly .flow .top { pointer-events:auto; }
+.s-hero { min-height:100vh; min-height:100svh; display:grid; align-items:center; position:relative; padding:0; }
+.s-hero > .wrap { width:100%; }
+.s-hero .top { grid-template-columns:1fr; max-width:520px; gap:28px; }
+.s-hero .display { font-size:clamp(44px, 5.6vw, 80px); line-height:1; }
+.s-hero .side { gap:22px; }
+.scrollcue { position:absolute; left:50%; bottom:84px; transform:translateX(-50%); display:flex; gap:8px; align-items:center; font:500 13px var(--mono); color:var(--mut); animation:bob 2.4s ease-in-out infinite; }
+.scrollcue .i { width:14px; height:14px; }
+@keyframes bob { 50% { transform:translate(-50%, 6px); } }
+.cap { min-height:125vh; display:grid; align-items:center; }
+.cap .card { width:min(440px, calc(100% - 32px)); margin-left:max(24px, calc((100vw - 1200px) / 2 + 24px)); padding:28px 30px; border-radius:22px; background:color-mix(in srgb, var(--bg) 80%, transparent); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border:1px solid var(--line); box-shadow:var(--shadow-2); }
+.cap .n { font:500 13px var(--mono); color:var(--accent); }
+.cap .big { font:600 clamp(28px, 3.4vw, 44px)/1.08 var(--sans); letter-spacing:-.025em; margin:10px 0 0; color:var(--fg); } .cap .big i { font-style:normal; color:var(--accent); }
+.cap .sub { margin:14px 0 0; color:var(--mut); font-size:16px; line-height:24px; }
+.cap .row { margin-top:20px; }
+.cap.c3 { min-height:230vh; align-items:start; } .cap.c3 .card { position:sticky; top:calc(50vh - 140px); margin-top:40vh; }
+.duosec { padding-top:96px; }
+.s-hero.stacked { align-items:start; padding-top:88px; }
+@media (max-width:760px) {
+  .s-hero { align-items:start; padding-top:88px; }
+  .s-hero .display { font-size:44px; }
+  .scrollcue { display:none; }
+  .cap { align-items:end; padding-bottom:84px; } .cap .card { margin:0 16px; padding:20px 22px; }
+  .cap .big { font-size:26px; }
+  .cap.c3 { align-items:end; } .cap.c3 .card { top:auto; bottom:76px; margin-top:0; }
+  .cap.c3 .sub { display:none; }
+}
+</style>
 </head>
 <body class="site">
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
@@ -93,40 +156,34 @@
   </div>
 </div></header>
 <main id="main">
-<section class="hero"><div class="wrap">
-  <div class="top enter">
+<div class="scrolly">
+  <div class="stage" aria-hidden="true"><div class="view"><canvas></canvas><img class="fallback" src="./assets/floor-hero.jpg" alt=""></div>
+    <div class="bezel"><div class="ui"><div class="brandp"><img src="./assets/demo-logo.png" alt="" style="height:16px;width:auto"><span></span><div><b>Ground floor</b><small>Walking</small></div></div>
+      <div class="modes"><span><svg class="i"><use href="#orbit"/></svg></span><span class="on"><svg class="i"><use href="#walk"/></svg></span><span><svg class="i"><use href="#fly"/></svg></span><span><svg class="i"><use href="#plan"/></svg></span></div><i class="stick"></i></div></div>
+  </div>
+  <div class="flow">
+    <section class="hero s-hero"><div class="wrap"><div class="top enter">
     <h1 class="display">Floor plan <span class="arrow">→</span> <i>walkable files.</i></h1>
     <div class="side">
       <p class="lead">For architects and interior designers. Send us the floor plan, and we turn it into a walkthrough under your brand. Your client opens one link on their phone, with a tour, a walkthrough and a video of the project.</p>
       <div class="row"><a class="btn primary lg" href="./school/"><svg class="i"><use href="#walk"/></svg>Explore a school</a><a class="btn lg" href="./try/"><svg class="i"><use href="#upload"/></svg>Try your own model</a></div>
       <div class="proof"><span><svg class="i"><use href="#check"/></svg>Works on any phone</span><span><svg class="i"><use href="#check"/></svg>Your logo on the link</span><span><svg class="i"><use href="#check"/></svg>Free while in early access</span></div>
     </div>
+  </div></div><a class="scrollcue" href="#c1">Scroll to build it<svg class="i"><use href="#down"/></svg></a></section>
+    <div class="cap" id="c1"><div class="card"><span class="n">01</span><p class="big">Send us the floor plan.</p></div></div>
+    <div class="cap"><div class="card"><span class="n">02</span><p class="big">We turn it into a walkthrough <i>under your brand.</i></p></div></div>
+    <div class="cap c3"><div class="card"><span class="n">03</span><p class="big">Your client opens one link <i>on their phone.</i></p><p class="sub">With a tour, a walkthrough and a video of the project.</p>
+      <div class="row"><a class="btn primary" href="./school/"><svg class="i"><use href="#walk"/></svg>GTA-style walkthrough</a><a class="btn" href="./csl-lab/"><svg class="i"><use href="#orbit"/></svg>Street-view style tour</a></div></div></div>
   </div>
-  <figure class="shot reveal" style="margin-bottom:0">
-    <a class="frame" href="./1st-floor/" aria-label="Open the school floor demo"><img src="./assets/floor-hero.jpg" alt="A kindergarten classroom open in the walkable viewer" width="1920" height="1080">
-      <div class="panel lk"><img src="./assets/demo-logo.png" alt="Demo Studio" style="height:20px;width:auto"><span class="sep"></span><div><b>1st Floor</b><small>Kindergarten school</small></div></div>
-      <div class="pill dk"><span><svg class="i"><use href="#orbit"/></svg>Orbit</span><span class="on"><svg class="i"><use href="#walk"/></svg>Walk</span><span><svg class="i"><use href="#fly"/></svg>Fly</span><span><svg class="i"><use href="#plan"/></svg>Plan</span></div>
-    </a>
-    <div class="phone" aria-hidden="true"><div class="scr"><img src="./assets/floor-walk.jpg" alt=""><div class="panel tag"><b>1st Floor</b>Walking</div><span class="stk"></span></div></div>
-  </figure>
-</div></section>
-
-<section class="block" id="demos" style="margin-top:96px"><div class="wrap">
-  <span class="label">Demos</span><h2 class="section-title" style="margin:12px 0 8px">Two ways in. <i>Pick what the device can carry.</i></h2>
-  <div class="feat reveal">
-    <div class="copy"><span class="label">Kindergarten school, 5 floors</span><h3 class="section-title" style="font-size:28px;line-height:34px">Full 3D <span style="white-space:nowrap">game-like</span> walkthrough</h3>
-      <ul><li><svg class="i"><use href="#check"/></svg>See the whole building in its street, then tap a floor to walk in.</li><li><svg class="i"><use href="#check"/></svg>Every classroom, the corridor and the lobby, exactly as the architect modelled them.</li><li><svg class="i"><use href="#check"/></svg>Walk anywhere at eye height. Orbit and Fly to see the whole floor.</li><li><svg class="i"><use href="#check"/></svg>Best on a recent laptop or phone. About 80 MB.</li></ul>
-      <div class="row" style="margin-top:8px"><a class="btn primary" href="./school/" target="_blank" rel="noopener"><svg class="i"><use href="#walk"/></svg>GTA-style walkthrough</a></div></div>
-    <div class="pic"><a href="./school/" target="_blank" rel="noopener"><img src="./assets/floor-walk.jpg" alt="Inside a kindergarten classroom on the 1st floor" width="1440" height="1080" loading="lazy"></a></div>
-  </div>
-  <div class="feat flip reveal" style="padding-top:0">
-    <div class="copy"><span class="label">Composite Skill Lab</span><h3 class="section-title" style="font-size:28px;line-height:34px">360° view, deep zoom</h3>
-      <ul><li><svg class="i"><use href="#check"/></svg>A photoreal render you can look around in, zone by zone.</li><li><svg class="i"><use href="#check"/></svg>Zoom in until the labels are readable. Sharper detail loads only where you look.</li><li><svg class="i"><use href="#check"/></svg>Tap the fridge and the drawers to open them.</li><li><svg class="i"><use href="#check"/></svg>The same link opens instantly, even on a slow connection.</li></ul>
-      <div class="row" style="margin-top:8px"><a class="btn primary" href="./csl-lab/" target="_blank" rel="noopener"><svg class="i"><use href="#orbit"/></svg>Street-view style tour</a></div></div>
-    <div class="pic"><a href="./csl-lab/" target="_blank" rel="noopener"><img src="./assets/csl-lab.jpg" alt="Composite Skill Lab in the 360° view" width="1440" height="1080" loading="lazy"></a></div>
-  </div>
-</div></section>
-
+</div>
+<script>setTimeout(() => { if (!window.__scn) document.querySelector('.scrolly').classList.add('nogl'); }, 6000);</script>
+<script type="importmap">{ "imports": { "three": "https://unpkg.com/three@0.170.0/build/three.module.js", "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/" } }</script>
+<script type="module" src="js/plan-scene.js?v=12"></script>
+<section class="block duosec" id="demos"><div class="wrap"><span class="label">Demos</span><h2 class="section-title" style="margin:12px 0 28px">Two ways in. <i>Pick what the device can carry.</i></h2><div class="duo"><article class="dcard reveal"><a class="img" href="./school/" target="_blank" rel="noopener"><img src="./assets/school-aerial.jpg" alt="The kindergarten school building in its street" width="1600" height="1000" loading="lazy"></a><div class="body"><div class="dcopy"><span class="label">Kindergarten school, 5 floors</span><h3 class="section-title" style="font-size:28px;line-height:34px">Full 3D <span style="white-space:nowrap">game-like</span> walkthrough</h3>
+      <ul class="ticks2"><li><svg class="i"><use href="#check"/></svg>See the whole building in its street, then tap a floor to walk in.</li><li><svg class="i"><use href="#check"/></svg>Every classroom, the corridor and the lobby, exactly as the architect modelled them.</li><li><svg class="i"><use href="#check"/></svg>Walk anywhere at eye height. Orbit and Fly to see the whole floor.</li><li><svg class="i"><use href="#check"/></svg>Best on a recent laptop or phone. About 80 MB.</li></ul>
+      <div class="row" style="margin-top:8px"><a class="btn primary" href="./school/" target="_blank" rel="noopener"><svg class="i"><use href="#walk"/></svg>GTA-style walkthrough</a></div></div></div></article><article class="dcard reveal"><a class="img" href="./csl-lab/" target="_blank" rel="noopener"><img src="./assets/csl-lab.jpg" alt="Composite Skill Lab in the 360° view" width="1600" height="1000" loading="lazy"></a><div class="body"><div class="dcopy"><span class="label">Composite Skill Lab</span><h3 class="section-title" style="font-size:28px;line-height:34px">360° view, deep zoom</h3>
+      <ul class="ticks2"><li><svg class="i"><use href="#check"/></svg>A photoreal render you can look around in, zone by zone.</li><li><svg class="i"><use href="#check"/></svg>Zoom in until the labels are readable. Sharper detail loads only where you look.</li><li><svg class="i"><use href="#check"/></svg>Tap the fridge and the drawers to open them.</li><li><svg class="i"><use href="#check"/></svg>The same link opens instantly, even on a slow connection.</li></ul>
+      <div class="row" style="margin-top:8px"><a class="btn primary" href="./csl-lab/" target="_blank" rel="noopener"><svg class="i"><use href="#orbit"/></svg>Street-view style tour</a></div></div></div></article></div></div></section>
 <section class="block" id="how" style="margin-top:96px"><div class="wrap">
   <span class="label">How it works</span><h2 class="section-title" style="margin:12px 0 40px">Three steps. <i>One link.</i></h2>
   <div class="three">
@@ -135,7 +192,6 @@
     <div class="reveal"><span class="n">3</span><h3>Send the link</h3><p>Private by default, with an optional PIN. See when it was opened. Turn it off when the review is over.</p></div>
   </div>
 </div></section>
-
 <section class="block"><div class="wrap">
   <div class="feat reveal" style="padding:0">
     <div class="copy"><span class="label">What your client gets</span><h2 class="section-title">Walks like a game. <i>Opens like a link.</i></h2>
@@ -144,13 +200,11 @@
     <div class="pic"><img src="./assets/floor-walk.jpg" alt="First-person view inside a kindergarten classroom" width="1440" height="1080" loading="lazy"></div>
   </div>
 </div></section>
-
 <section class="cta"><div class="wrap stack reveal" style="gap:28px">
   <h2 class="display">Your next client review, <i>in their pocket.</i></h2>
   <p class="lead">Free while in early access. No card needed.</p>
   <div class="row"><a class="btn primary lg" href="./early-access/">Request early access</a><a class="btn ghost lg" href="./try/">Try your own model<svg class="i"><use href="#arrow"/></svg></a></div>
 </div></section>
-
 </main>
 <footer class="site-foot"><div class="wrap">
   <div class="foot-bottom" style="margin-top:0;padding-top:0;border-top:0"><a href="./" class="wordmark" style="font-size:14px"><svg class="i" style="width:18px;height:18px"><use href="#mark"/></svg>walkable</a><span>© 2026 · Powered by <a href="https://thinkpro.academy/" target="_blank" rel="noopener" style="color:var(--fg);font-weight:500">ThinkPro Academy</a></span><span style="flex:1"></span><a href="./guides/">Export guide</a><a href="./privacy/">Privacy</a><a href="./terms/">Terms</a><a href="mailto:support@thinkpro.academy">support@thinkpro.academy</a></div>

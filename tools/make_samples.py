@@ -2,7 +2,7 @@
 # Output: walkables/samples/<n>/index.html (each uses <base href="../../"> so every link and image resolves as on the home page).
 import os, re, sys
 ROOT = os.path.expanduser('~/Desktop/walkables')
-src = open(os.path.join(ROOT, 'index.html')).read()
+src = open(os.path.join(ROOT, 'tools', 'home-source.html')).read()   # the words; index.html itself is now generated (sample 6)
 
 def cut(a, b, s=src):
     i = s.index(a); j = s.index(b, i) + len(b); return s[i:j]
@@ -46,14 +46,17 @@ def copy(c):  # a demo's copy with the tick list styled for cards
 def card(c, href, pic, cls='dcard'):
     return f'<article class="{cls} reveal"><a class="img" href="{href}" target="_blank" rel="noopener">{pic}</a><div class="body">{copy(c)}</div></article>'
 
-def page(n, body, css, theme=None):
-    h = head.replace('<head>', '<head>\n<base href="../../">', 1)
-    h = h.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta name="robots" content="noindex">', 1)
-    h = re.sub(r'<title>.*?</title>', f'<title>Sample {n} · {NAMES[n-1]} · walkable</title>', h)
+def page(n, body, css, theme=None, home=False):
+    h = head
+    if not home:
+        h = h.replace('<head>', '<head>\n<base href="../../">', 1)
+        h = h.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta name="robots" content="noindex">', 1)
+        h = re.sub(r'<title>.*?</title>', f'<title>Sample {n} · {NAMES[n-1]} · walkable</title>', h)
     h += f'<style>{BASE_CSS}{css}</style>\n'
     html_open = '<html lang="en"' + (f' data-theme="{theme}"' if theme else '') + '>'
     h = h.replace('<html lang="en">', html_open, 1)
-    out = h + '</head>\n' + body_open + '\n<main id="main">\n' + body + '\n</main>\n' + bar(n) + '\n' + foot
+    out = h + '</head>\n' + body_open + '\n<main id="main">\n' + body + '\n</main>\n' + ('' if home else bar(n) + '\n') + foot
+    if home: open(os.path.join(ROOT, 'index.html'), 'w').write(out); return
     d = os.path.join(ROOT, 'samples', str(n)); os.makedirs(d, exist_ok=True)
     open(os.path.join(d, 'index.html'), 'w').write(out)
 
@@ -176,9 +179,10 @@ scrolly = f"""<div class="scrolly">
 </div>
 <script>setTimeout(() => {{ if (!window.__scn) document.querySelector('.scrolly').classList.add('nogl'); }}, 6000);</script>
 <script type="importmap">{{ "imports": {{ "three": "https://unpkg.com/three@0.170.0/build/three.module.js", "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/" }} }}</script>
-<script type="module" src="samples/6/scene.js?v=11"></script>"""
+<script type="module" src="js/plan-scene.js?v=12"></script>"""
 duo6 = duo.replace('class="block duosec"', 'class="block duosec" id="demos"', 1)
-page(6, '\n'.join([scrolly, duo6, how, client, cta]), DUO_CSS + """
+body6 = '\n'.join([scrolly, duo6, how, client, cta])
+css6 = DUO_CSS + """
 .scrolly { position:relative; }
 .scrolly .stage { position:sticky; top:0; height:100vh; height:100svh; overflow:hidden; }
 .scrolly .view { position:absolute; inset:0; }
@@ -223,5 +227,7 @@ page(6, '\n'.join([scrolly, duo6, how, client, cta]), DUO_CSS + """
   .cap.c3 { align-items:end; } .cap.c3 .card { top:auto; bottom:76px; margin-top:0; }
   .cap.c3 .sub { display:none; }
 }
-""")
+"""
+page(6, body6, css6)
+page(6, body6, css6, home=True)   # the live home page is sample 6, without the sample bar
 print('built', [os.path.join('samples', str(n)) for n in range(1, len(NAMES) + 1)])
