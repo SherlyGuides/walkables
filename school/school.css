@@ -69,3 +69,4 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #d9e4ec; col
   @keyframes up { from { opacity: 0; transform: translateY(8px); } }
   .hint { display: none; }
 }
+.shot header, .shot .floors, .shot .views, .shot .hint, .shot .card, .shot .loader { display:none !important; }

@@ -10,6 +10,8 @@ import { bus, traffic } from './traffic.js?v=6';
 import { playground } from './playground.js?v=3';
 
 const $ = (id) => document.getElementById(id);
+// ?shot: no interface, for taking clean pictures of the building
+if (new URLSearchParams(location.search).has('shot')) document.documentElement.classList.add('shot');
 const small = Math.min(screen.width, screen.height) < 700 || (navigator.deviceMemory && navigator.deviceMemory <= 4);
 const H = 3.35, PLINTH = 0.45, STOREY = 3.1;
 const FLOORS = ['Ground floor', '1st floor', '2nd floor', '3rd floor', '4th floor'];
