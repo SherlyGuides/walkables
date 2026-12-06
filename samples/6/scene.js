@@ -10,6 +10,7 @@ const canvas = view.querySelector('canvas');
 const bezel = root.querySelector('.bezel');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 window.__scn = true;
+const DEBUG = new URLSearchParams(location.search).has("debug");
 
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
 renderer.setClearColor(0x000000, 0);
@@ -256,7 +257,7 @@ scene.add(sun, sun.target);
 
 // ---------- layout ----------
 let W = 1, Hs = 1, portrait = false, L = null, lastW = 0, lastH = 0;
-let pathPos, pathTgt, fovs, keys, pathIndex;
+let pathPos, pathTgt, fovs, keys, pathIndex, aerial;
 const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const lerp = (a, b, t) => a + (b - a) * t;
 
@@ -268,7 +269,7 @@ function layout() {
   W = nw; Hs = nh; portrait = W / Hs < 0.9;
   renderer.setSize(W, Hs, false);
   camera.aspect = W / Hs;
-  B.rotation.y = portrait ? Math.PI / 2 : 0;     // long side up the screen on phones
+  B.rotation.y = 0;   // never spin the plan: the camera only tilts up from the south, the side with the door
   B.position.set(0, 0, 0); B.updateMatrixWorld(true);
   labels.forEach((l) => (l.mesh.rotation.y = -B.rotation.y));
   const c = B.localToWorld(P(12, 7)); B.position.sub(c); B.updateMatrixWorld(true);
@@ -280,15 +281,15 @@ function layout() {
   hero.classList.toggle('stacked', !side);
   if (side) L = { cx: (x0 + x1) / 2 / W, cy: 0.52, aw: (x1 - x0) / W, ah: 0.78, lx: 0.63, ly: 0.5 };
   else L = { cx: 0.5, cy: 0.56, aw: 0.92, ah: 0.78, lx: 0.5, ly: portrait ? 0.38 : 0.5, dim: 0.22 };   // no room: a faint blueprint behind the words
-  const pw = (portrait ? 14 : 24) + 6, ph = (portrait ? 24 : 14) + 6, tan = Math.tan(THREE.MathUtils.degToRad(38) / 2);
+  const pw = 24 + (portrait ? 3 : 6), ph = 14 + 6, tan = Math.tan(THREE.MathUtils.degToRad(38) / 2);
   const hTop = Math.max(pw / (L.aw * 2 * tan * camera.aspect), ph / (L.ah * 2 * tan));
   const w = (x, y, h) => B.localToWorld(P(x, y, h));
-  const up = portrait ? [12.01, 7, hTop] : [12, 6.99, hTop];
+  const up = [12, 6.99, hTop];   // a hair south of overhead, so 'up' on screen is north from the first frame
   keys = [
     { p: 0.00, pos: w(...up), tgt: w(12, 7, 0), fov: 38 },
     { p: 0.13, pos: w(...up), tgt: w(12, 7, 0), fov: 38 },
-    { p: 0.34, pos: w(-7, -13, portrait ? 30 : 21), tgt: w(12, 7, 0), fov: 38 },
-    { p: 0.47, pos: w(-2, -12, 9), tgt: w(8, 5, 0), fov: 44 },
+    { p: 0.34, pos: w(12, portrait ? -20 : -13, portrait ? 27 : 21), tgt: w(12, 7, 0), fov: 38 },
+    { p: 0.47, pos: w(5, -15, 8), tgt: w(6.5, 5, 0.4), fov: 44 },
     { p: 0.555, pos: w(3.5, -8, 2.3), tgt: w(3.5, 4, 1.45), fov: 54 },
     { p: 0.615, pos: w(3.5, -1.2, 1.6), tgt: w(3.7, 6, 1.5), fov: 58 },
     { p: 0.665, pos: w(3.8, 3.8, 1.6), tgt: w(6.5, 8, 1.5), fov: 58 },
@@ -308,8 +309,11 @@ function layout() {
     const h = xs[i + 1] - xs[i], t = Math.min(1, Math.max(0, (x - xs[i]) / h)), t2 = t * t, t3 = t2 * t;
     return i * (2 * t3 - 3 * t2 + 1) + h * m[i] * (t3 - 2 * t2 + t) + (i + 1) * (-2 * t3 + 3 * t2) + h * m[i + 1] * (t3 - t2);
   };
-  pathPos = new THREE.CatmullRomCurve3(keys.map((k) => k.pos), false, 'centripetal');
-  pathTgt = new THREE.CatmullRomCurve3(keys.map((k) => k.tgt), false, 'centripetal');
+  // the first tilt is a pure orbit about the plan's centre from due south: no spline overshoot, so no spin
+  const ac = w(12, 7, 0), rel = keys[2].pos.clone().sub(ac);
+  aerial = { c: ac, dTop: hTop, d2: rel.length(), el2: Math.asin(rel.y / rel.length()) };
+  pathPos = new THREE.CatmullRomCurve3(keys.slice(2).map((k) => k.pos), false, 'centripetal');
+  pathTgt = new THREE.CatmullRomCurve3(keys.slice(2).map((k) => k.tgt), false, 'centripetal');
   sun.position.copy(w(-6, -10, 26)); sun.target.position.copy(w(12, 7, 0));
   renderer.shadowMap.needsUpdate = true; dirty = true;
 }
@@ -373,9 +377,16 @@ function update(now) {
 
   // camera along the path
   const fi = Math.min(keys.length - 1, Math.max(0, pathIndex(p)));
-  const i = Math.min(keys.length - 2, Math.floor(fi)), u = fi - i, s = fi / (keys.length - 1);
-  camera.position.copy(pathPos.getPoint(s));
-  camera.lookAt(pathTgt.getPoint(s));
+  const i = Math.min(keys.length - 2, Math.floor(fi)), u = fi - i;
+  if (fi < 2) {
+    const t = Math.max(0, fi - 1), el = lerp(Math.PI / 2 - 0.0005, aerial.el2, t), d = lerp(aerial.dTop, aerial.d2, t);
+    camera.position.set(aerial.c.x, aerial.c.y + Math.sin(el) * d, aerial.c.z + Math.cos(el) * d);
+    camera.lookAt(aerial.c);
+  } else {
+    const s = (fi - 2) / (keys.length - 3);
+    camera.position.copy(pathPos.getPoint(s));
+    camera.lookAt(pathTgt.getPoint(s));
+  }
   camera.fov = lerp(keys[i].fov, keys[i + 1].fov, sm(0, 1, u));
   const sk = Math.round(E * 400) + '|' + Math.round(fu * 400) + '|' + Math.round(dd * 50);
   if (sk !== shadowKey) { shadowKey = sk; renderer.shadowMap.needsUpdate = true; }
@@ -431,5 +442,6 @@ layout(); themeRead();
 p = pt = progress();
 document.fonts?.ready.then(() => { labels.forEach((l) => l.draw()); dirty = true; });
 root.classList.add('live');
+if (DEBUG) window.__dbg = { camera, get p() { return p; }, B };
 t0 = performance.now();
 raf = requestAnimationFrame(frame);

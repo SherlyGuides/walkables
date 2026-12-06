@@ -129,7 +129,7 @@ body.site .section-title { font-family:var(--serif); font-weight:400; letter-spa
 pane = lambda k, c, href, pic: f'<div class="pane{" on" if k == 0 else ""}" data-k="{k}"><a class="img" href="{href}" target="_blank" rel="noopener">{pic}</a><div class="body">{copy(c)}</div></div>'
 tab = lambda k, name, sub: f'<button class="{"on" if k == 0 else ""}" data-k="{k}"><b>{name}</b><small>{sub}</small><i class="bar"></i></button>'
 stage = f'''<section class="block stagesec"><div class="wrap"><div class="stage reveal">
-  <div class="tabs" role="tablist">{tab(0, "Kindergarten school, 5 floors", "Full 3D walkthrough")}{tab(1, "Composite Skill Lab", "360° view, deep zoom")}</div>
+  <div class="tabs" role="tablist">{tab(0, "Full 3D <span style=\"white-space:nowrap\">game-like</span> walkthrough", "Kindergarten school, 5 floors")}{tab(1, "360° view, deep zoom", "Composite Skill Lab")}</div>
   {pane(0, c_school, link_school, img(AERIAL, "The kindergarten school building in its street"))}{pane(1, c_lab, link_lab, img(LABIMG, "Composite Skill Lab in the 360° view"))}
 </div></div></section>
 <script>
@@ -176,7 +176,7 @@ scrolly = f"""<div class="scrolly">
 </div>
 <script>setTimeout(() => {{ if (!window.__scn) document.querySelector('.scrolly').classList.add('nogl'); }}, 6000);</script>
 <script type="importmap">{{ "imports": {{ "three": "https://unpkg.com/three@0.170.0/build/three.module.js", "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/" }} }}</script>
-<script type="module" src="samples/6/scene.js?v=7"></script>"""
+<script type="module" src="samples/6/scene.js?v=11"></script>"""
 duo6 = duo.replace('class="block duosec"', 'class="block duosec" id="demos"', 1)
 page(6, '\n'.join([scrolly, duo6, how, client, cta]), DUO_CSS + """
 .scrolly { position:relative; }
