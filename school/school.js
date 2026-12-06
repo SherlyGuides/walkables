@@ -6,7 +6,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { bus, traffic } from './traffic.js?v=5';
+import { bus, traffic } from './traffic.js?v=6';
 import { playground } from './playground.js?v=3';
 
 const $ = (id) => document.getElementById(id);

@@ -77,19 +77,19 @@ export function car(kind, color) {
   pillar(cab[0][0], cab[0][1], cab[1][0], cab[1][1]); pillar(cab[2][0], cab[2][1], cab[3][0], cab[3][1]);
   const bx = (c.roofF + c.roofR) / 2 + 0.1; for (const s of [-1, 1]) bodyL.push(boxAt(0.09, roof - belt, 0.02, bx, (roof + belt) / 2, s * (W / 2 - 0.075)));
   // bumpers, grille, lights, plates, mirrors
-  darkL.push(boxAt(0.12, 0.16, W - 0.1, f - 0.02, bot + 0.1, 0), boxAt(0.12, 0.16, W - 0.1, -f + 0.02, bot + 0.1, 0), boxAt(0.04, 0.14, W * 0.45, f + 0.02, belt - 0.3, 0));
+  darkL.push(boxAt(0.12, 0.16, W - 0.1, f + 0.06, bot + 0.1, 0), boxAt(0.12, 0.16, W - 0.1, -f - 0.06, bot + 0.1, 0), boxAt(0.04, 0.14, W * 0.45, f + 0.08, belt - 0.3, 0));
   for (const s of [-1, 1]) {
-    headL.push(boxAt(0.06, 0.1, 0.3, f - 0.05, belt - 0.2, s * (W / 2 - 0.25)));
-    tailL.push(boxAt(0.06, 0.12, 0.28, -f + 0.03, belt - 0.12, s * (W / 2 - 0.22)));
+    headL.push(boxAt(0.1, 0.1, 0.3, f, belt - 0.2, s * (W / 2 - 0.25)));
+    tailL.push(boxAt(0.06, 0.12, 0.28, -f - 0.06, belt - 0.12, s * (W / 2 - 0.22)));
     darkL.push(boxAt(0.12, 0.08, 0.14, c.hoodEnd - 0.05, belt + 0.08, s * (W / 2 + 0.06)));
   }
-  plateL.push(boxAt(0.03, 0.12, 0.5, f + 0.05, bot + 0.2, 0), boxAt(0.03, 0.12, 0.5, -f - 0.05, bot + 0.25, 0));
+  plateL.push(boxAt(0.03, 0.12, 0.5, f + 0.14, bot + 0.1, 0), boxAt(0.03, 0.12, 0.5, -f - 0.14, bot + 0.1, 0));
   if (kind === 'suv') for (const s of [-1, 1]) darkL.push(boxAt(c.roofF - c.roofR - 0.3, 0.05, 0.05, (c.roofF + c.roofR) / 2, roof + 0.05, s * (W / 2 - 0.2)));
   // wheels sit in the arches: centre at their radius, outer face flush with the body side
   const ax = [f - 0.82 - (kind === 'suv' ? 0.05 : 0), -f + 0.78], wheels = [];
-  for (const x of ax) for (const s of [-1, 1]) { const w = wheel(r, 0.2); w.position.set(x, r, s * (W / 2 - 0.08)); wheels.push(w); }
+  for (const x of ax) for (const s of [-1, 1]) { const w = wheel(r, 0.2); w.position.set(x, r, s * (W / 2 - 0.06)); wheels.push(w); }
   // dark arch liners behind the wheels so the body does not look solid above them
-  for (const x of ax) for (const s of [-1, 1]) { const a = new THREE.CylinderGeometry(r + 0.06, r + 0.06, 0.04, 16, 1, false, 0, Math.PI); a.rotateX(Math.PI / 2); a.rotateZ(Math.PI / 2); a.translate(x, r, s * (W / 2 + 0.005)); darkL.push(a); }
+  for (const x of ax) for (const s of [-1, 1]) { const a = new THREE.CylinderGeometry(r + 0.06, r + 0.06, 0.01, 16, 1, false, 0, Math.PI); a.rotateX(Math.PI / 2); a.rotateZ(Math.PI / 2); a.translate(x, r, s * (W / 2 + 0.012)); darkL.push(a); }
   g.userData.len = L; g.userData.r = r;
   return finish(g, [[bodyL, body], [glassL, MAT.glass], [darkL, MAT.dark], [headL, MAT.head], [tailL, MAT.tail], [plateL, MAT.plate]], wheels);
 }
@@ -104,7 +104,7 @@ export function auto() {
   topL.push(profile([[-f, 1.45], [f - 0.35, 1.45], [f - 0.15, 1.6], [f - 0.4, 1.82], [-f + 0.1, 1.82], [-f - 0.02, 1.7]], W + 0.04, 0.04, [3, 5]));
   for (const x of [f - 0.35, -f + 0.05]) for (const s of [-1, 1]) darkL.push(boxAt(0.05, 0.6, 0.05, x, 1.15, s * (W / 2 - 0.02)));
   darkL.push(boxAt(0.04, 0.5, W - 0.25, f - 0.18, 1.3, 0));   // windscreen frame
-  headL.push(boxAt(0.06, 0.14, 0.18, f + 0.01, 0.8, 0));
+  headL.push(boxAt(0.06, 0.14, 0.18, f + 0.05, 0.8, 0));
   const wheels = [], r = 0.24;
   const w0 = wheel(r, 0.14); w0.position.set(f - 0.3, r, 0); wheels.push(w0);
   for (const s of [-1, 1]) { const w = wheel(r, 0.14); w.position.set(-f + 0.5, r, s * (W / 2 - 0.06)); wheels.push(w); }
@@ -165,22 +165,22 @@ export function bus() {
   // the side textures are drawn for heights measured from the ground; planes cover lift..H-0.12
   // facing +x the bus's left (kerb side, India drives on the left) is -z: that side carries the door; it is seen front-on-the-left
   const side = (door, s) => { const tex = busSide(L, H, door, s < 0); tex.offset.set(0, lift / H); tex.repeat.set(1, hH / H);
-    const p = new THREE.Mesh(new THREE.PlaneGeometry(L - 0.3, hH), decal(tex)); p.position.set(0, lift + hH / 2, s * (W / 2 + 0.006)); if (s < 0) p.rotation.y = Math.PI; g.add(p); };
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(L - 0.3, hH), decal(tex)); p.position.set(0, lift + hH / 2, s * (W / 2 + 0.008)); if (s < 0) p.rotation.y = Math.PI; g.add(p); };
   side(false, 1); side(true, -1);
   const eH = H - lift - 0.3;
   const end = (isFront) => { const t = busEnd(W, H, isFront); t.offset.set(0, lift / H); t.repeat.set(1, eH / H);
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(W - 0.2, eH), decal(t)); m.rotation.y = isFront ? Math.PI / 2 : -Math.PI / 2; m.position.set(isFront ? f + 0.006 : -f - 0.006, lift + eH / 2, 0); g.add(m); };
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(W - 0.2, eH), decal(t)); m.rotation.y = isFront ? Math.PI / 2 : -Math.PI / 2; m.position.set(isFront ? f + 0.08 : -f - 0.08, lift + eH / 2, 0); g.add(m); };
   end(true); end(false);
   // bumpers, lights, mirrors, roof hatch
-  darkL.push(boxAt(0.18, 0.3, W + 0.04, f + 0.06, lift + 0.12, 0), boxAt(0.15, 0.28, W + 0.04, -f - 0.05, lift + 0.12, 0), boxAt(0.6, 0.06, 0.6, -0.5, H + 0.03, 0));
+  darkL.push(boxAt(0.18, 0.3, W + 0.04, f + 0.06, lift + 0.12, 0), boxAt(0.15, 0.28, W + 0.04, -f - 0.05, lift + 0.12, 0), boxAt(0.6, 0.08, 0.6, -0.5, H + 0.12, 0));
   for (const s of [-1, 1]) {
-    headL.push(boxAt(0.06, 0.18, 0.32, f + 0.07, 0.95, s * (W / 2 - 0.3)));
-    tailL.push(boxAt(0.05, 0.3, 0.18, -f - 0.02, 1.0, s * (W / 2 - 0.2)));
+    headL.push(boxAt(0.06, 0.18, 0.32, f + 0.12, 0.95, s * (W / 2 - 0.3)));
+    tailL.push(boxAt(0.05, 0.3, 0.18, -f - 0.11, 1.0, s * (W / 2 - 0.2)));
     darkL.push(boxAt(0.05, 0.05, 0.4, f - 0.05, 2.3, s * (W / 2 + 0.2)), boxAt(0.06, 0.35, 0.16, f - 0.05, 2.1, s * (W / 2 + 0.38)));
   }
   const r = 0.48, wheels = [];
-  for (const x of [f - 1.55, -f + 2.1]) for (const s of [-1, 1]) { const w = wheel(r, 0.3); w.position.set(x, r, s * (W / 2 - 0.12)); wheels.push(w); }
-  for (const x of [f - 1.55, -f + 2.1]) for (const s of [-1, 1]) { const a = new THREE.CylinderGeometry(r + 0.07, r + 0.07, 0.04, 16, 1, false, 0, Math.PI); a.rotateX(Math.PI / 2); a.rotateZ(Math.PI / 2); a.translate(x, r, s * (W / 2 + 0.012)); darkL.push(a); }
+  for (const x of [f - 1.55, -f + 2.1]) for (const s of [-1, 1]) { const w = wheel(r, 0.3); w.position.set(x, r, s * (W / 2 - 0.09)); wheels.push(w); }
+  for (const x of [f - 1.55, -f + 2.1]) for (const s of [-1, 1]) { const a = new THREE.CylinderGeometry(r + 0.07, r + 0.07, 0.01, 16, 1, false, 0, Math.PI); a.rotateX(Math.PI / 2); a.rotateZ(Math.PI / 2); a.translate(x, r, s * (W / 2 + 0.022)); darkL.push(a); }
   g.userData.len = L; g.userData.r = r;
   return finish(g, [[bodyL, yellow], [darkL, MAT.dark], [headL, MAT.head], [tailL, MAT.tail]], wheels);
 }

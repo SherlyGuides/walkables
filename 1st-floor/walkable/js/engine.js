@@ -424,9 +424,10 @@ export class Walkable {
   // material and an 8 m cell are drawn as one: 13,000 draws become about a thousand. The file itself is untouched.
   optimizeForViewing() {
     if (!this.modelRoot || this.batched) return; this.batched = true; const root = this.modelRoot;
-    this.findDoors(); if (!this.collider) this.collider = this.buildCollider();   // doors and collision come from the original parts
-    if (this.data.env.edges) this.buildEdges();
-    this.fixTwinFaces();
+    const t0 = performance.now(), lap = (k) => console.info(`walkable: ${k} ${Math.round(performance.now() - t0)} ms`);
+    this.findDoors(); if (!this.collider) this.collider = this.buildCollider(); lap('collision');   // doors and collision come from the original parts
+    if (this.data.env.edges) this.buildEdges(); lap('edges');
+    this.fixTwinFaces(); lap('twin faces');
     if (this.data.layouts) return;   // layouts move named parts, so they stay separate
     const animated = new Set(); for (const c of this.animations || []) for (const t of c.tracks) animated.add(t.name.split('.')[0]);
     root.updateMatrixWorld(true); const inv = root.matrixWorld.clone().invert(); const buckets = new Map(); const tmp = new THREE.Box3(), cv = new THREE.Vector3();
@@ -470,7 +471,7 @@ export class Walkable {
       if (!d.leaf || !d.meshes) continue; const before = d.meshes.length; d.meshes = mergeInto(d.leaf, d.meshes); if (d.extra) d.extra = d.extra.filter(o => o.parent && o.parent !== d.leaf); pieces += before - d.meshes.length; }
     if (this.doors) this.doorMeshes = this.doors.flatMap(d => [...d.meshes, ...(d.passive || []).flatMap(o => o.meshes)].map(m => (m.userData.door = d, m)));
     for (const name of animated) { const node = root.getObjectByName(name); if (!node) continue; const list = []; node.traverse(o => { if (o.isMesh) list.push(o); }); const n = list.length; pieces += n - mergeInto(node, list).length; }
-    this._pieces = pieces;
+    this._pieces = pieces; lap('merged ' + draws + ' batches');
     // the parts left (doors, one-offs) still point into the downloaded file; give them their own copies so the file can be freed
     root.traverse(o => { if (o.isMesh && o.name !== 'batch' && o.name !== 'piece' && !o.isSkinnedMesh) { const g = o.geometry.clone(); g.computeBoundingSphere(); o.geometry = g; } });
     this.applyInterior(); this.renderer.shadowMap.autoUpdate = false; this.renderer.shadowMap.needsUpdate = true;   // the room does not move: draw shadows once
