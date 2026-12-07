@@ -179,7 +179,7 @@ scrolly = f"""<div class="scrolly">
 </div>
 <script>setTimeout(() => {{ if (!window.__scn) document.querySelector('.scrolly').classList.add('nogl'); }}, 6000);</script>
 <script type="importmap">{{ "imports": {{ "three": "https://unpkg.com/three@0.170.0/build/three.module.js", "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/" }} }}</script>
-<script type="module" src="js/plan-scene.js?v=17"></script>"""
+<script type="module" src="js/plan-scene.js?v=19"></script>"""
 duo6 = duo.replace('class="block duosec"', 'class="block duosec" id="demos"', 1)
 body6 = '\n'.join([scrolly, duo6, how, client, cta])
 css6 = DUO_CSS + """
@@ -235,6 +235,21 @@ css6 = DUO_CSS + """
   .cap .card { box-shadow:none; }
   .cap.c3 .sub { display:none; }
 }
+/* upright phones (class set by plan-scene.js): words swap in a strip at the bottom, nothing covers the scene */
+.scrolly .off, .scrolly .off * { pointer-events:none !important; }
+.scrolly.pinned .s-hero { min-height:140svh; }
+.scrolly.heropin .s-hero { align-items:start; padding:0; }
+.scrolly.heropin .s-hero > .wrap { position:sticky; top:var(--heroTop); margin-top:var(--heroTop); }
+.scrolly.pinned .cap, .scrolly.pinned .cap.c3 { display:block; min-height:0; height:197svh; padding:0; margin-top:calc(-1 * var(--capH)); }
+.scrolly.pinned #c1 { height:124svh; margin-top:-30svh; }
+.scrolly.pinned .cap .card, .scrolly.pinned .cap.c3 .card { position:sticky; top:calc(100svh - var(--capH)); height:var(--capH); width:auto; margin:0; padding:18px 20px calc(18px + env(safe-area-inset-bottom)); background:none; border:0; border-radius:0; box-shadow:none; backdrop-filter:none; -webkit-backdrop-filter:none; }
+.scrolly.pinned .cap .big { margin-top:6px; }
+.scrolly.pinned .cap .row { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+.scrolly.pinned .cap .row .btn { flex:1 1 auto; min-width:max-content; height:44px; padding:0 6px; font-size:clamp(12px, 3.6vw, 14px); } .scrolly.pinned .cap .row .btn .i { display:none; }
+.scrolly.pinned .bezel .ui { zoom:var(--z, 1); }
+@media (max-width:374px) and (orientation:portrait) { .s-hero .row .btn { flex:1 1 auto; padding:0 8px; font-size:13.5px; } }
+@media (max-width:760px) and (max-height:660px) and (orientation:portrait) { .s-hero .proof { display:none; } .s-hero .lead { font-size:15px; line-height:22px; } .s-hero .top, .s-hero .side { gap:14px; } }   /* short phones: leave the plan its own space */
+body:has(.sbar) .scrolly.pinned .cap .card { padding-bottom:76px; }
 """
 page(6, body6, css6)
 page(6, body6, css6, home=True)   # the live home page is sample 6, without the sample bar

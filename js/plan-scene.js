@@ -257,6 +257,34 @@ scene.add(sun, sun.target);
 
 // ---------- layout ----------
 let W = 1, Hs = 1, portrait = false, L = null, lastW = 0, lastH = 0;
+// phones held upright: words stay in a strip at the bottom, the scene plays alone above it
+const pinMQ = matchMedia('(max-width:760px) and (orientation:portrait)');
+const heroEl = document.querySelector('.s-hero'), heroWrap = heroEl.querySelector('.wrap'), caps = [...root.querySelectorAll('.cap')];
+let pinned = false, heroPinned = false, capH = 0, headH = 0;
+function pin() {
+  root.classList.remove('pinned', 'heropin');
+  pinned = pinMQ.matches; heroPinned = false; capH = 0;
+  headH = document.querySelector('header')?.offsetHeight ?? 64;
+  if (!pinned) { [heroWrap, ...caps.map((c) => c.firstElementChild)].forEach((e) => { e.style.opacity = ''; e.classList.remove('off'); }); return; }
+  const pad = parseFloat(getComputedStyle(heroEl).paddingBottom) || 22, hh = heroWrap.offsetHeight;
+  root.style.setProperty('--capH', 'auto');
+  root.classList.add('pinned');
+  capH = Math.ceil(Math.max(...caps.map((c) => c.firstElementChild.offsetHeight)));
+  root.style.setProperty('--capH', capH + 'px');
+  heroPinned = hh + pad + headH + 6 <= Hs;
+  root.style.setProperty('--heroTop', Hs - hh - pad + 'px');
+  root.classList.toggle('heropin', heroPinned);
+}
+// words swap in place, tied to the scroll itself
+function fades() {
+  if (!pinned) return;
+  const set = (e, o) => { o = Math.min(1, Math.max(0, o)); if (e._o === o && e.style.opacity !== '') return; e._o = o; e.style.opacity = o; e.classList.toggle('off', o < 0.4); };
+  set(heroWrap, heroPinned ? 1 + root.getBoundingClientRect().top / (0.22 * Hs) : 1);
+  caps.forEach((c, i) => {
+    const b = c.getBoundingClientRect();
+    set(c.firstElementChild, Math.min((Hs - capH - b.top) / (0.08 * Hs), i < caps.length - 1 ? (b.bottom - Hs) / (0.1 * Hs) : 1));
+  });
+}
 let pathPos, pathTgt, fovs, keys, pathIndex, aerial;
 const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -270,6 +298,7 @@ function layout(force) {
   const head = document.querySelector('body > header, header.site-head, header');
   if (head && getComputedStyle(head).position === 'sticky') root.style.marginTop = -head.offsetHeight + 'px';
   W = nw; Hs = nh; portrait = W / Hs < 0.9;
+  pin();
   renderer.setSize(W, Hs, false);
   camera.aspect = W / Hs;
   B.rotation.y = 0;   // never spin the plan: the camera only tilts up from the south, the side with the door
@@ -286,9 +315,10 @@ function layout(force) {
   else {
     // phones: the plan gets the open space between the top bar and the words, in full ink
     const hb = document.querySelector('header')?.getBoundingClientRect().bottom ?? 64;
-    const y0 = Math.max(0, hb) + 6, y1 = tr.top - hr.top - 14;
+    const y0 = Math.max(0, hb) + 6, y1 = (heroPinned ? parseFloat(root.style.getPropertyValue('--heroTop')) : tr.top - hr.top) - 14;
     if ((y1 - y0) / Hs > 0.2) L = { cx: 0.5, cy: (y0 + y1) / 2 / Hs, aw: 0.97, ah: (y1 - y0) / Hs, lx: 0.5, ly: portrait ? 0.38 : 0.5 };
     else L = { cx: 0.5, cy: 0.56, aw: 0.92, ah: 0.78, lx: 0.5, ly: portrait ? 0.38 : 0.5, dim: 0.22 };   // no room: a faint blueprint behind the words
+    if (pinned) L.ly = (headH + Hs - capH) / 2 / Hs;
   }
   const pw = 24 + (portrait ? 3.5 : 6), ph = 14 + (portrait ? 4 : 6), fovA = portrait ? 56 : 38, tan = Math.tan(THREE.MathUtils.degToRad(fovA) / 2);   // tall screens need a wider lens to keep the whole plan in view
   const hTop = Math.max(pw / (L.aw * 2 * tan * camera.aspect), ph / (L.ah * 2 * tan));
@@ -402,18 +432,26 @@ function update(now) {
   ceiling.visible = camera.position.y < H - 0.3 && wk > 0.5;
 
   // where on screen the scene centre sits, then the fold into a phone
-  const k = sm(0.70, 0.86, p), lv = sm(0.08, 0.3, p);
-  const ph = portrait ? { cx: 0.5, cy: 0.36 } : { cx: 0.66, cy: 0.5 };
+  const k = sm(0.70, 0.86, p), lv = pinned ? sm(0.03, 0.16, p) : sm(0.08, 0.3, p);
+  const ph = pinned ? { cx: 0.5, cy: L.ly } : portrait ? { cx: 0.5, cy: 0.36 } : { cx: 0.66, cy: 0.5 };
   const cx = lerp(lerp(L.cx, L.lx, lv), ph.cx, k), cy = lerp(lerp(L.cy, L.ly, lv), ph.cy, k);
   camera.setViewOffset(W, Hs, -(cx - 0.5) * W, -(cy - 0.5) * Hs, W, Hs);
   camera.updateProjectionMatrix();
 
-  const pw = Math.min(330, W * (portrait ? 0.6 : 0.3)), phh = Math.min(Hs * (portrait ? 0.5 : 0.8), pw * 2.06);
+  let pw = Math.min(330, W * (portrait ? 0.6 : 0.3)), phh = Math.min(Hs * (portrait ? 0.5 : 0.8), pw * 2.06);
+  if (pinned) { phh = Math.min(Hs - capH - headH - 36, pw * 2.06); pw = Math.min(pw, phh / 1.6); }
   const rect = { l: cx * W - pw / 2, t: cy * Hs - phh / 2, r: W - (cx * W + pw / 2), b: Hs - (cy * Hs + phh / 2) };
-  if (k > 0) {
-    view.style.clipPath = `inset(${rect.t * k}px ${rect.r * k}px ${rect.b * k}px ${rect.l * k}px round ${44 * k}px)`;
-  } else view.style.clipPath = '';
-  bezel.style.cssText = `left:${rect.l - 10}px;top:${rect.t - 10}px;width:${pw + 20}px;height:${phh + 20}px;opacity:${sm(0.6, 1, k)}`;
+  if (pinned) {
+    // the picture stops above the words, then the same edge folds into the phone with its frame around it
+    const b = lerp(capH * sm(0.02, 0.1, p), rect.b, k), t = rect.t * k, l = rect.l * k, e = rect.r * k, z = Math.min(1, pw / 225);   // small phones get a scaled-down phone
+    view.style.clipPath = `inset(${t}px ${e}px ${b}px ${l}px round ${44 * z * k}px)`;
+    bezel.style.cssText = `--z:${z};border-radius:${44 * z * k + 10}px;left:${l - 10}px;top:${t - 10}px;width:${W - l - e + 20}px;height:${Hs - t - b + 20}px;opacity:${sm(0.6, 1, k)}`;
+  } else {
+    if (k > 0) {
+      view.style.clipPath = `inset(${rect.t * k}px ${rect.r * k}px ${rect.b * k}px ${rect.l * k}px round ${44 * k}px)`;
+    } else view.style.clipPath = '';
+    bezel.style.cssText = `left:${rect.l - 10}px;top:${rect.t - 10}px;width:${pw + 20}px;height:${phh + 20}px;opacity:${sm(0.6, 1, k)}`;
+  }
   bezel.classList.toggle('on', k > 0.97);
 }
 
@@ -424,6 +462,7 @@ function frame(now) {
   if (!visible) return;
   // the scene glides after the scroll position instead of jumping with each wheel step
   pt = progress();
+  fades();
   if (pt !== p) {
     p += (pt - p) * (reduce ? 1 : 1 - Math.exp(-dt * 5));
     if (Math.abs(pt - p) < 0.00003) p = pt;
@@ -440,7 +479,7 @@ function frame(now) {
 }
 
 new IntersectionObserver(([e]) => { visible = e.isIntersecting; dirty = true; }).observe(root);
-addEventListener('resize', layout);
+addEventListener('resize', () => { if (stage.clientWidth !== lastW || stage.clientHeight !== lastH) layout(true); });   // not for a phone's sliding toolbar
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', themeRead);
 new MutationObserver(themeRead).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] });
 
