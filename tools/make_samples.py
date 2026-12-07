@@ -164,8 +164,8 @@ page(5, '\n'.join([hero(), stage, how, shot_sec, client, cta]), '''
 
 # 6. Rogue: the hero is the product. The plan draws itself, walls rise on scroll, the camera walks in, the view folds into a phone.
 #    Same words: the lead is split into the three captions. Scene in samples/6/scene.js.
-# No AI wording (home page or sample 6, both are online) until it is decided where client plans go and /privacy says so.
-AI_LIVE = False
+# AI wording on the home page and sample 6. Set to False to drop it. /privacy should say where client plans go once the tools are decided.
+AI_LIVE = True
 MAGIC_AI = '<p class="big">We do some <i>AI 3D magic.</i></p><p class="sub">AI makes it fast. Our team checks it against your plan. The design stays yours.</p>'
 MAGIC = '<p class="big">We do some <i>3D magic.</i></p><p class="sub">Our team checks it against your plan. The design stays yours.</p>'
 def days(n):  # the 3-day promise as a small timeline on each caption
