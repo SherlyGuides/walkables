@@ -164,6 +164,8 @@ page(5, '\n'.join([hero(), stage, how, shot_sec, client, cta]), '''
 
 # 6. Rogue: the hero is the product. The plan draws itself, walls rise on scroll, the camera walks in, the view folds into a phone.
 #    Same words: the lead is split into the three captions. Scene in samples/6/scene.js.
+def days(n):  # the 3-day promise as a small timeline on each caption
+    return '<p class="days">' + ''.join(f'<span class="{"on" if k <= n else ""}{" now" if k == n else ""}"{"" if k == n else " aria-hidden=true"}>Day {k}</span>' for k in (1, 2, 3)) + '</p>'
 scrolly = f"""<div class="scrolly">
   <div class="stage" aria-hidden="true"><div class="view"><canvas></canvas><img class="fallback" src="./assets/floor-hero.jpg" alt=""></div>
     <div class="bezel"><div class="ui"><div class="brandp"><img src="./assets/demo-logo.png" alt="" style="height:16px;width:auto"><span></span><div><b>Ground floor</b><small>Walking</small></div></div>
@@ -171,9 +173,9 @@ scrolly = f"""<div class="scrolly">
   </div>
   <div class="flow">
     <section class="hero s-hero"><div class="wrap">{hero_top}</div><a class="scrollcue" href="#c1">Scroll to build it<svg class="i"><use href="#down"/></svg></a></section>
-    <div class="cap" id="c1"><div class="card"><span class="n">01</span><p class="big">Send us the floor plan.</p></div></div>
-    <div class="cap"><div class="card"><span class="n">02</span><p class="big">We turn it into a walkthrough <i>under your brand.</i></p></div></div>
-    <div class="cap c3"><div class="card"><span class="n">03</span><p class="big">Your client opens one link <i>on their phone.</i></p><p class="sub">With a tour, a walkthrough and a video of the project.</p>
+    <div class="cap" id="c1"><div class="card">{days(1)}<p class="big">Send us the floor plan.</p></div></div>
+    <div class="cap"><div class="card">{days(2)}<p class="big">We do some <i>AI 3D magic.</i></p><p class="sub">AI makes it fast. Our team checks it against your plan. The design stays yours.</p></div></div>
+    <div class="cap c3"><div class="card">{days(3)}<p class="big">Your client gets a tour <i>on their phone.</i></p><p class="sub">One link, under your brand, with a walkthrough and a video of the project.</p>
       <div class="row"><a class="btn primary" href="./school/"><svg class="i"><use href="#walk"/></svg>GTA-style walkthrough</a><a class="btn" href="./csl-lab/"><svg class="i"><use href="#orbit"/></svg>Street-view style tour</a></div></div></div>
   </div>
 </div>
@@ -206,12 +208,14 @@ css6 = DUO_CSS + """
 .s-hero .top { grid-template-columns:1fr; max-width:520px; gap:28px; }
 .s-hero .display { font-size:clamp(44px, 5.6vw, 80px); line-height:1; }
 .s-hero .side { gap:22px; }
+.s-hero .proof { max-width:400px; } .cap .big { text-wrap:balance; }
 .scrollcue { position:absolute; left:50%; bottom:84px; transform:translateX(-50%); display:flex; gap:8px; align-items:center; font:500 13px var(--mono); color:var(--mut); animation:bob 2.4s ease-in-out infinite; }
 .scrollcue .i { width:14px; height:14px; }
 @keyframes bob { 50% { transform:translate(-50%, 6px); } }
 .cap { min-height:125vh; display:grid; align-items:center; }
 .cap .card { width:min(440px, calc(100% - 32px)); margin-left:max(24px, calc((100vw - 1200px) / 2 + 24px)); padding:28px 30px; border-radius:22px; background:color-mix(in srgb, var(--bg) 80%, transparent); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border:1px solid var(--line); box-shadow:var(--shadow-2); }
-.cap .n { font:500 13px var(--mono); color:var(--accent); }
+.cap .days { display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; margin:0 0 16px; font:500 12.5px/1 var(--mono); color:var(--mut); }
+.cap .days span { padding-top:10px; border-top:3px solid var(--line); } .cap .days .on { border-color:var(--accent); } .cap .days .now { color:var(--accent); }
 .cap .big { font:600 clamp(28px, 3.4vw, 44px)/1.08 var(--sans); letter-spacing:-.025em; margin:10px 0 0; color:var(--fg); } .cap .big i { font-style:normal; color:var(--accent); }
 .cap .sub { margin:14px 0 0; color:var(--mut); font-size:16px; line-height:24px; }
 .cap .row { margin-top:20px; }
@@ -243,7 +247,7 @@ css6 = DUO_CSS + """
 .scrolly.pinned .cap, .scrolly.pinned .cap.c3 { display:block; min-height:0; height:197svh; padding:0; margin-top:calc(-1 * var(--capH)); }
 .scrolly.pinned #c1 { height:124svh; margin-top:-30svh; }
 .scrolly.pinned .cap .card, .scrolly.pinned .cap.c3 .card { position:sticky; top:calc(100svh - var(--capH)); height:var(--capH); width:auto; margin:0; padding:18px 20px calc(18px + env(safe-area-inset-bottom)); background:none; border:0; border-radius:0; box-shadow:none; backdrop-filter:none; -webkit-backdrop-filter:none; }
-.scrolly.pinned .cap .big { margin-top:6px; }
+.scrolly.pinned .cap .days { margin-bottom:12px; } .scrolly.pinned .cap .big { margin-top:0; } .scrolly.pinned .cap .sub { margin-top:8px; font-size:15px; line-height:21px; }
 .scrolly.pinned .cap .row { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
 .scrolly.pinned .cap .row .btn { flex:1 1 auto; min-width:max-content; height:44px; padding:0 6px; font-size:clamp(12px, 3.6vw, 14px); } .scrolly.pinned .cap .row .btn .i { display:none; }
 .scrolly.pinned .bezel .ui { zoom:var(--z, 1); }
