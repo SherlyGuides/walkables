@@ -164,6 +164,10 @@ page(5, '\n'.join([hero(), stage, how, shot_sec, client, cta]), '''
 
 # 6. Rogue: the hero is the product. The plan draws itself, walls rise on scroll, the camera walks in, the view folds into a phone.
 #    Same words: the lead is split into the three captions. Scene in samples/6/scene.js.
+# No AI wording (home page or sample 6, both are online) until it is decided where client plans go and /privacy says so.
+AI_LIVE = False
+MAGIC_AI = '<p class="big">We do some <i>AI 3D magic.</i></p><p class="sub">AI makes it fast. Our team checks it against your plan. The design stays yours.</p>'
+MAGIC = '<p class="big">We do some <i>3D magic.</i></p><p class="sub">Our team checks it against your plan. The design stays yours.</p>'
 def days(n):  # the 3-day promise as a small timeline on each caption
     return '<p class="days">' + ''.join(f'<span class="{"on" if k <= n else ""}{" now" if k == n else ""}"{"" if k == n else " aria-hidden=true"}>Day {k}</span>' for k in (1, 2, 3)) + '</p>'
 scrolly = f"""<div class="scrolly">
@@ -173,8 +177,8 @@ scrolly = f"""<div class="scrolly">
   </div>
   <div class="flow">
     <section class="hero s-hero"><div class="wrap">{hero_top}</div><a class="scrollcue" href="#c1">Scroll to build it<svg class="i"><use href="#down"/></svg></a></section>
-    <div class="cap" id="c1"><div class="card">{days(1)}<p class="big">Send us the floor plan.</p></div></div>
-    <div class="cap"><div class="card">{days(2)}<p class="big">We do some <i>AI 3D magic.</i></p><p class="sub">AI makes it fast. Our team checks it against your plan. The design stays yours.</p></div></div>
+    <div class="cap" id="c1"><div class="card">{days(1)}<p class="big">Send us the floor plan.</p><p class="sub">Any project, ready in 3 working days.</p></div></div>
+    <div class="cap"><div class="card">{days(2)}{MAGIC_AI if AI_LIVE else MAGIC}</div></div>
     <div class="cap c3"><div class="card">{days(3)}<p class="big">Your client gets a tour <i>on their phone.</i></p><p class="sub">One link, under your brand, with a walkthrough and a video of the project.</p>
       <div class="row"><a class="btn primary" href="./school/"><svg class="i"><use href="#walk"/></svg>GTA-style walkthrough</a><a class="btn" href="./csl-lab/"><svg class="i"><use href="#orbit"/></svg>Street-view style tour</a></div></div></div>
   </div>
