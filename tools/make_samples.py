@@ -179,7 +179,7 @@ scrolly = f"""<div class="scrolly">
 </div>
 <script>setTimeout(() => {{ if (!window.__scn) document.querySelector('.scrolly').classList.add('nogl'); }}, 6000);</script>
 <script type="importmap">{{ "imports": {{ "three": "https://unpkg.com/three@0.170.0/build/three.module.js", "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/" }} }}</script>
-<script type="module" src="js/plan-scene.js?v=12"></script>"""
+<script type="module" src="js/plan-scene.js?v=17"></script>"""
 duo6 = duo.replace('class="block duosec"', 'class="block duosec" id="demos"', 1)
 body6 = '\n'.join([scrolly, duo6, how, client, cta])
 css6 = DUO_CSS + """
@@ -219,12 +219,20 @@ css6 = DUO_CSS + """
 .duosec { padding-top:96px; }
 .s-hero.stacked { align-items:start; padding-top:88px; }
 @media (max-width:760px) {
-  .s-hero { align-items:start; padding-top:88px; }
-  .s-hero .display { font-size:44px; }
+  /* phones: the plan draws itself up top in full ink, the words sit compact underneath */
+  .s-hero, .s-hero.stacked { align-items:end; padding:0 0 calc(22px + env(safe-area-inset-bottom)); }
+  .s-hero .top { gap:16px; }
+  .s-hero .display { font-size:clamp(38px, 11.2vw, 46px); line-height:1.02; }
+  .s-hero .side { gap:16px; }
+  .s-hero .lead { font-size:16px; line-height:24px; }
+  .s-hero .row { gap:8px; flex-wrap:wrap; }
+  .s-hero .row .btn { flex:1 1 0; min-width:max-content; height:46px; padding:0 12px; font-size:14.5px; } .s-hero .row .btn .i { display:none; }
+  .s-hero .proof { gap:6px 14px; font-size:12.5px; }
   .scrollcue { display:none; }
   .cap { align-items:end; padding-bottom:84px; } .cap .card { margin:0 16px; padding:20px 22px; }
   .cap .big { font-size:26px; }
-  .cap.c3 { align-items:end; } .cap.c3 .card { top:auto; bottom:76px; margin-top:0; }
+  .cap.c3 { align-items:end; padding-bottom:28px; } .cap.c3 .card { position:relative; top:auto; margin-top:0; }   /* keeps the walk in view; the card arrives with the phone */
+  .cap .card { box-shadow:none; }
   .cap.c3 .sub { display:none; }
 }
 """

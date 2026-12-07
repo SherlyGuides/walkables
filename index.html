@@ -76,12 +76,20 @@
 .duosec { padding-top:96px; }
 .s-hero.stacked { align-items:start; padding-top:88px; }
 @media (max-width:760px) {
-  .s-hero { align-items:start; padding-top:88px; }
-  .s-hero .display { font-size:44px; }
+  /* phones: the plan draws itself up top in full ink, the words sit compact underneath */
+  .s-hero, .s-hero.stacked { align-items:end; padding:0 0 calc(22px + env(safe-area-inset-bottom)); }
+  .s-hero .top { gap:16px; }
+  .s-hero .display { font-size:clamp(38px, 11.2vw, 46px); line-height:1.02; }
+  .s-hero .side { gap:16px; }
+  .s-hero .lead { font-size:16px; line-height:24px; }
+  .s-hero .row { gap:8px; flex-wrap:wrap; }
+  .s-hero .row .btn { flex:1 1 0; min-width:max-content; height:46px; padding:0 12px; font-size:14.5px; } .s-hero .row .btn .i { display:none; }
+  .s-hero .proof { gap:6px 14px; font-size:12.5px; }
   .scrollcue { display:none; }
   .cap { align-items:end; padding-bottom:84px; } .cap .card { margin:0 16px; padding:20px 22px; }
   .cap .big { font-size:26px; }
-  .cap.c3 { align-items:end; } .cap.c3 .card { top:auto; bottom:76px; margin-top:0; }
+  .cap.c3 { align-items:end; padding-bottom:28px; } .cap.c3 .card { position:relative; top:auto; margin-top:0; }   /* keeps the walk in view; the card arrives with the phone */
+  .cap .card { box-shadow:none; }
   .cap.c3 .sub { display:none; }
 }
 </style>
@@ -178,7 +186,7 @@
 </div>
 <script>setTimeout(() => { if (!window.__scn) document.querySelector('.scrolly').classList.add('nogl'); }, 6000);</script>
 <script type="importmap">{ "imports": { "three": "https://unpkg.com/three@0.170.0/build/three.module.js", "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/" } }</script>
-<script type="module" src="js/plan-scene.js?v=12"></script>
+<script type="module" src="js/plan-scene.js?v=17"></script>
 <section class="block duosec" id="demos"><div class="wrap"><span class="label">Demos</span><h2 class="section-title" style="margin:12px 0 28px">Two ways in. <i>Pick what the device can carry.</i></h2><div class="duo"><article class="dcard reveal"><a class="img" href="./school/" target="_blank" rel="noopener"><img src="./assets/school-aerial.jpg" alt="The kindergarten school building in its street" width="1600" height="1000" loading="lazy"></a><div class="body"><div class="dcopy"><span class="label">Kindergarten school, 5 floors</span><h3 class="section-title" style="font-size:28px;line-height:34px">Full 3D <span style="white-space:nowrap">game-like</span> walkthrough</h3>
       <ul class="ticks2"><li><svg class="i"><use href="#check"/></svg>See the whole building in its street, then tap a floor to walk in.</li><li><svg class="i"><use href="#check"/></svg>Every classroom, the corridor and the lobby, exactly as the architect modelled them.</li><li><svg class="i"><use href="#check"/></svg>Walk anywhere at eye height. Orbit and Fly to see the whole floor.</li><li><svg class="i"><use href="#check"/></svg>Best on a recent laptop or phone. About 80 MB.</li></ul>
       <div class="row" style="margin-top:8px"><a class="btn primary" href="./school/" target="_blank" rel="noopener"><svg class="i"><use href="#walk"/></svg>GTA-style walkthrough</a></div></div></div></article><article class="dcard reveal"><a class="img" href="./csl-lab/" target="_blank" rel="noopener"><img src="./assets/csl-lab.jpg" alt="Composite Skill Lab in the 360° view" width="1600" height="1000" loading="lazy"></a><div class="body"><div class="dcopy"><span class="label">Composite Skill Lab</span><h3 class="section-title" style="font-size:28px;line-height:34px">360° view, deep zoom</h3>

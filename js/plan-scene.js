@@ -261,11 +261,14 @@ let pathPos, pathTgt, fovs, keys, pathIndex, aerial;
 const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const lerp = (a, b, t) => a + (b - a) * t;
 
-function layout() {
+function layout(force) {
   // phone toolbars resize the window as they slide; only re-fit for real changes
   const nw = stage.clientWidth, nh = stage.clientHeight;
-  if (nw === lastW && Math.abs(nh - lastH) < 120 && L) { W = nw; Hs = nh; renderer.setSize(W, Hs, false); camera.aspect = W / Hs; dirty = true; return; }
+  if (!force && nw === lastW && Math.abs(nh - lastH) < 120 && L) { W = nw; Hs = nh; renderer.setSize(W, Hs, false); camera.aspect = W / Hs; dirty = true; return; }
   lastW = nw; lastH = nh;
+  // let the scene run under the see-through top bar instead of starting below it
+  const head = document.querySelector('body > header, header.site-head, header');
+  if (head && getComputedStyle(head).position === 'sticky') root.style.marginTop = -head.offsetHeight + 'px';
   W = nw; Hs = nh; portrait = W / Hs < 0.9;
   renderer.setSize(W, Hs, false);
   camera.aspect = W / Hs;
@@ -280,23 +283,29 @@ function layout() {
   const side = !portrait && (x1 - x0) / W >= 0.36;
   hero.classList.toggle('stacked', !side);
   if (side) L = { cx: (x0 + x1) / 2 / W, cy: 0.52, aw: (x1 - x0) / W, ah: 0.78, lx: 0.63, ly: 0.5 };
-  else L = { cx: 0.5, cy: 0.56, aw: 0.92, ah: 0.78, lx: 0.5, ly: portrait ? 0.38 : 0.5, dim: 0.22 };   // no room: a faint blueprint behind the words
-  const pw = 24 + (portrait ? 3 : 6), ph = 14 + 6, tan = Math.tan(THREE.MathUtils.degToRad(38) / 2);
+  else {
+    // phones: the plan gets the open space between the top bar and the words, in full ink
+    const hb = document.querySelector('header')?.getBoundingClientRect().bottom ?? 64;
+    const y0 = Math.max(0, hb) + 6, y1 = tr.top - hr.top - 14;
+    if ((y1 - y0) / Hs > 0.2) L = { cx: 0.5, cy: (y0 + y1) / 2 / Hs, aw: 0.97, ah: (y1 - y0) / Hs, lx: 0.5, ly: portrait ? 0.38 : 0.5 };
+    else L = { cx: 0.5, cy: 0.56, aw: 0.92, ah: 0.78, lx: 0.5, ly: portrait ? 0.38 : 0.5, dim: 0.22 };   // no room: a faint blueprint behind the words
+  }
+  const pw = 24 + (portrait ? 3.5 : 6), ph = 14 + (portrait ? 4 : 6), fovA = portrait ? 56 : 38, tan = Math.tan(THREE.MathUtils.degToRad(fovA) / 2);   // tall screens need a wider lens to keep the whole plan in view
   const hTop = Math.max(pw / (L.aw * 2 * tan * camera.aspect), ph / (L.ah * 2 * tan));
   const w = (x, y, h) => B.localToWorld(P(x, y, h));
   const up = [12, 6.99, hTop];   // a hair south of overhead, so 'up' on screen is north from the first frame
   keys = [
-    { p: 0.00, pos: w(...up), tgt: w(12, 7, 0), fov: 38 },
-    { p: 0.13, pos: w(...up), tgt: w(12, 7, 0), fov: 38 },
-    { p: 0.34, pos: w(12, portrait ? -20 : -13, portrait ? 27 : 21), tgt: w(12, 7, 0), fov: 38 },
-    { p: 0.47, pos: w(5, -15, 8), tgt: w(6.5, 5, 0.4), fov: 44 },
-    { p: 0.555, pos: w(3.5, -8, 2.3), tgt: w(3.5, 4, 1.45), fov: 54 },
-    { p: 0.615, pos: w(3.5, -1.2, 1.6), tgt: w(3.7, 6, 1.5), fov: 58 },
-    { p: 0.665, pos: w(3.8, 3.8, 1.6), tgt: w(6.5, 8, 1.5), fov: 58 },
-    { p: 0.715, pos: w(6.3, 7.2, 1.6), tgt: w(12, 7.6, 1.5), fov: 58 },
-    { p: 0.775, pos: w(10.0, 7.4, 1.6), tgt: w(11.2, 12, 1.35), fov: 58 },
-    { p: 0.88, pos: w(10.1, 9.3, 1.6), tgt: w(14.5, 12.0, 1.05), fov: 60 },
-    { p: 1.00, pos: w(10.4, 10.4, 1.55), tgt: w(16.5, 12.4, 1.2), fov: 60 },
+    { p: 0.00, pos: w(...up), tgt: w(12, 7, 0), fov: fovA },
+    { p: 0.13, pos: w(...up), tgt: w(12, 7, 0), fov: fovA },
+    { p: 0.34, pos: w(12, portrait ? -29 : -13, portrait ? 36 : 21), tgt: w(12, 7, 0), fov: fovA },
+    { p: 0.47, pos: w(5, -15, 8), tgt: w(6.5, 5, 0.4), fov: portrait ? 58 : 44 },
+    { p: 0.555, pos: w(3.5, -8, 2.3), tgt: w(3.5, 4, 1.45), fov: portrait ? 72 : 54 },
+    { p: 0.615, pos: w(3.5, -1.2, 1.6), tgt: w(3.7, 6, 1.5), fov: portrait ? 76 : 58 },
+    { p: 0.665, pos: w(3.8, 3.8, 1.6), tgt: w(6.5, 8, 1.5), fov: portrait ? 76 : 58 },
+    { p: 0.715, pos: w(6.3, 7.2, 1.6), tgt: w(12, 7.6, 1.5), fov: portrait ? 76 : 58 },
+    { p: 0.775, pos: w(10.4, 7.3, 1.6), tgt: w(10.9, 12, 1.35), fov: portrait ? 76 : 58 },
+    { p: 0.88, pos: w(10.4, 9.3, 1.6), tgt: w(14.5, 12.0, 1.05), fov: portrait ? 78 : 60 },
+    { p: 1.00, pos: w(10.4, 10.4, 1.55), tgt: w(16.5, 12.4, 1.2), fov: portrait ? 78 : 60 },
   ];
   // p -> curve index with a monotone cubic: no stop at each key, no speed jumps between them
   const xs = keys.map((k) => k.p), n = xs.length, dd = [], m = [];
@@ -440,7 +449,8 @@ layout(); themeRead();
 { const hidden = []; scene.traverse((o) => { if (!o.visible) { hidden.push(o); o.visible = true; } });
   renderer.compile(scene, camera); hidden.forEach((o) => (o.visible = false)); }
 p = pt = progress();
-document.fonts?.ready.then(() => { labels.forEach((l) => l.draw()); dirty = true; });
+document.fonts?.ready.then(() => { labels.forEach((l) => l.draw()); layout(true); });
+setTimeout(() => layout(true), 900);   // after the hero text has settled into place
 root.classList.add('live');
 if (DEBUG) window.__dbg = { camera, get p() { return p; }, B };
 t0 = performance.now();
